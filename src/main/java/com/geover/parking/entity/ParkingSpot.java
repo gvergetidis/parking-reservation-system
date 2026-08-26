@@ -1,5 +1,30 @@
 package com.geover.parking.entity;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Table(name="parkingspots")
+@Getter @Setter @NoArgsConstructor
 public class ParkingSpot {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private Integer id;
     
+    @NotBlank
+    @Column(nullable = false)
+    private String name; 
+
+    public ParkingSpot(String name){
+        this.name = name;
+    }
+
 }

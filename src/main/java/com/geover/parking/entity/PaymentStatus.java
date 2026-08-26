@@ -1,5 +1,8 @@
 package com.geover.parking.entity;
 
-public class PaymentStatus {
-    
+enum PaymentStatus {
+    Pending,
+    Succeeded,
+    Failed,
+    Refunded
 }

@@ -1,5 +1,66 @@
 package com.geover.parking.entity;
 
+import java.time.LocalDateTime;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Table(name="reservations")
+@Getter @Setter @NoArgsConstructor
 public class Reservation {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private Integer id;
+
+    @Column(nullable = false)
+    private LocalDateTime startDateTime;
     
+    @Column(nullable = false)
+    private LocalDateTime endDateTime;
+
+    @NotNull
+    @Column(nullable = false)
+    private ReservationStatus reservationStatus = ReservationStatus.Pending_Payment;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "vehicle_id", nullable = false)
+    private Vehicle vehicle;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "registredUser_id", nullable = false)
+    private RegistredUser registredUser;
+     
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "parkingSpot_id", nullable = false)
+    private ParkingSpot parkingSpot;
+
+    public Reservation(LocalDateTime startDateTime, LocalDateTime endDateTime, Vehicle vehicle, RegistredUser registredUser, ParkingSpot parkingSpot){
+        if (endDateTime.isBefore(startDateTime) || endDateTime.isEqual(startDateTime)) {
+            throw new IllegalArgumentException("End must be after start");
+        }
+        this.startDateTime = startDateTime;
+        this.endDateTime = endDateTime;
+        this.vehicle = vehicle;
+        this.registredUser = registredUser;
+        this.parkingSpot = parkingSpot;
+        this.reservationStatus = ReservationStatus.Pending_Payment;
+    }
+    
+
+
+
+
 }

@@ -1,5 +1,17 @@
 package com.geover.parking.entity;
 
-public class Administrator {
-    
+import jakarta.persistence.Entity;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Getter
+@Setter
+@NoArgsConstructor
+public class Administrator extends User {
+
+    public Administrator(String fname, String lname, String email) {
+        super(fname, lname, email);
+    }
 }
