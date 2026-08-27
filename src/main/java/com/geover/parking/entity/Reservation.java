@@ -10,6 +10,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -46,6 +47,9 @@ public class Reservation {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parkingSpot_id", nullable = false)
     private ParkingSpot parkingSpot;
+
+    @OneToOne(mappedBy = "reservation")
+    private Payment payment;
 
     public Reservation(LocalDateTime startDateTime, LocalDateTime endDateTime, Vehicle vehicle, RegistredUser registredUser, ParkingSpot parkingSpot){
         if (endDateTime.isBefore(startDateTime) || endDateTime.isEqual(startDateTime)) {
