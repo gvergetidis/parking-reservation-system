@@ -20,7 +20,7 @@ import lombok.Setter;
 @Getter @Setter @NoArgsConstructor
 public class Area {
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private Integer id;
     
     @NotBlank

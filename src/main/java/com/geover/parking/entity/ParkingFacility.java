@@ -24,7 +24,7 @@ import lombok.Setter;
 @Getter @Setter @NoArgsConstructor
 public class ParkingFacility {
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private Integer id;
     
     @NotBlank
