@@ -18,8 +18,8 @@ public class RegistredUser extends User {
     @OneToMany(mappedBy = "registredUser")
     private List<Vehicle> vehicles = new ArrayList<>();
 
-    public RegistredUser(String fname, String lname, String email) {
-        super(fname, lname, email);
+    public RegistredUser(String fname, String lname, String email, String username, String password ) {
+        super(fname, lname, email, username, password);
     }
 
     public void addVehicle(Vehicle vehicle){

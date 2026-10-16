@@ -38,9 +38,19 @@ public class User {
     @Column(nullable = false, unique = true)
     private String email;
 
-    public User(String fname, String lname, String email) {
+    @NotBlank 
+    @Column(nullable = false, unique = true)
+    private String username;
+
+    @NotBlank
+    @Column(nullable = false)
+    private String password;
+
+    public User(String fname, String lname, String email, String username, String password) {
         this.fname = fname;
         this.lname = lname;
         this.email = email;
+        this.username = username;
+        this.password = password;
     }
 }

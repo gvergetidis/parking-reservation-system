@@ -11,7 +11,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class Administrator extends User {
 
-    public Administrator(String fname, String lname, String email) {
-        super(fname, lname, email);
+    public Administrator(String fname, String lname, String email, String username, String password) {
+        super(fname, lname, email, username, password);
     }
 }

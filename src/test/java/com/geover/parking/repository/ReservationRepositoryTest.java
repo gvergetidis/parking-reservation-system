@@ -68,7 +68,7 @@ class ReservationRepositoryTest {
         spot = parkingSpotRepository.save(spot);
 
         RegistredUser user = registredUserRepository.save(
-                new RegistredUser("Geo", "Verg", "geo@example.com"));
+                new RegistredUser("Geo", "Verg", "geo@example.com", "geo", "password123"));
 
         Vehicle vehicle = new Vehicle();
         vehicle.setLicensePlate("XYZ-1234");
