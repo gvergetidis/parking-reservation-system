@@ -1,5 +1,6 @@
 package com.geover.parking.dto;
 
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
 public class RegistredUserRequest {
@@ -8,6 +9,7 @@ public class RegistredUserRequest {
     @NotBlank(message = "last name is required")
     private String lname;
     @NotBlank(message = "email is required")
+    @Email(message = "email should be valid")
     private String email;
     @NotBlank(message = "user name is required")
     private String username;
