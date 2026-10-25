@@ -3,6 +3,7 @@ package com.geover.parking.entity;
 import java.util.ArrayList;
 import java.util.List;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
@@ -38,7 +39,11 @@ public class ParkingFacility {
     @JoinColumn(name = "area_id",nullable = false)
     private Area area;
 
-    @OneToMany(mappedBy = "parkingFacility")
+    @OneToMany(
+        mappedBy = "parkingFacility",
+        cascade = CascadeType.ALL,
+        orphanRemoval = true
+    )
     private List<ParkingSpot> parkingSpots = new ArrayList<>();
 
     public ParkingFacility(String name, ContactInfo contactInfo){

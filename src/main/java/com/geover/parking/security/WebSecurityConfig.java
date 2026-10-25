@@ -40,6 +40,7 @@ public class WebSecurityConfig {
         http.csrf(csrf -> csrf.disable())
             .exceptionHandling(exception -> exception.authenticationEntryPoint(authEntrypointJwt))
             .authorizeHttpRequests(authorize -> authorize
+                .requestMatchers("/", "/index.html", "/app.js", "/style.css").permitAll()
                 .requestMatchers("/api/auth/**").permitAll()
                 .anyRequest().authenticated());
 

@@ -30,8 +30,13 @@ public class ParkingSpot {
     @JoinColumn(name = "parkingfacility_id",nullable = false)
     private ParkingFacility parkingFacility;
 
-    public ParkingSpot(String name){
+    public ParkingSpot(String name, ParkingFacility parkingFacility){
         this.name = name;
+        this.parkingFacility = parkingFacility;
+    }
+        public ParkingSpot(String name){
+        this.name = name;
+
     }
 
 }

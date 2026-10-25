@@ -1,5 +1,7 @@
 package com.geover.parking.dto;
 
+import java.util.List;
+
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -17,6 +19,16 @@ public class ParkingFacilityRequest {
 
     @NotNull
     private Integer areaId;
+    
+    private List<ParkingSpotRequest> parkingSpots;
+    
+    public List<ParkingSpotRequest> getParkingSpots() {
+        return parkingSpots;
+    }
+
+    public void setParkingSpots(List<ParkingSpotRequest> parkingSpots) {
+        this.parkingSpots = parkingSpots;
+    }
 
     // Getters and setters
     public String getName() {

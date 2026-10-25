@@ -10,8 +10,8 @@ import com.geover.parking.entity.ParkingFacility;
 
 @Mapper(
     componentModel = "spring",
-    unmappedTargetPolicy = ReportingPolicy.ERROR
-    // unmappedSourcePolicy = ReportingPolicy.ERROR
+    unmappedTargetPolicy = ReportingPolicy.ERROR,
+    uses = ParkingSpotMapper.class
 )
 public interface ParkingFacilityMapper {
 
@@ -20,7 +20,6 @@ public interface ParkingFacilityMapper {
     @Mapping(target = "contactInfo.email", source = "email")
     @Mapping(target = "contactInfo.telephone", source = "telephone")
     @Mapping(target = "area", ignore = true)
-    @Mapping(target = "parkingSpots", ignore = true)
     ParkingFacility toEntity(ParkingFacilityRequest request);
 
     @Mapping(target = "email", source = "contactInfo.email")

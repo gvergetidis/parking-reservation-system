@@ -1,16 +1,20 @@
 package com.geover.parking.dto;
 
+import java.util.List;
+
 public class ParkingFacilityResponse {
     private Integer id;
     private String name;
     private String telephone;   
     private String email;
-
-    public ParkingFacilityResponse(Integer id, String name, String telephone, String email) {
+    List<ParkingSpotResponse> parkingSpots;
+    
+    public ParkingFacilityResponse(Integer id, String name, String telephone, String email, List<ParkingSpotResponse> parkingSpots) {
         this.id = id;
         this.name = name;
         this.telephone = telephone;
         this.email = email;
+        this.parkingSpots = parkingSpots;
     }
 
     // Getters
@@ -30,4 +34,7 @@ public class ParkingFacilityResponse {
         return email;
     }  
 
+    public List<ParkingSpotResponse> getParkingSpots() {
+        return parkingSpots;
+    }
 }
