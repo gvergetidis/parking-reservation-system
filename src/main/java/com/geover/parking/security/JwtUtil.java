@@ -16,6 +16,7 @@ import jakarta.annotation.PostConstruct;
 public class JwtUtil {
     @Value("${jwt.secret}")
     private String jwtSecretKey;
+
     @Value("${jwt.expiration}")
     private long jwtexpiration;
 
@@ -30,10 +31,11 @@ public class JwtUtil {
         return Jwts.builder()
                 .subject(username)
                 .issuedAt(new Date())
-                .expiration(new Date((new Date().getTime()) + jwtexpiration)) 
+                .expiration(new Date((new Date().getTime()) + jwtexpiration))
                 .signWith(key)
                 .compact();
     }
+
     public String getUsernameFromToken(String token) {
         return Jwts.parser().verifyWith(key).build()
                 .parseSignedClaims(token)

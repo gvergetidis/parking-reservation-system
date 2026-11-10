@@ -14,6 +14,7 @@ import jakarta.validation.Valid;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -29,7 +30,8 @@ public class ParkingFacilityController {
         this.parkingFacilityService = parkingFacilityService;
         this.parkingFacilityMapper = parkingFacilityMapper;
     }
-
+    
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ParkingFacilityResponse postParkingFacility(@Valid @RequestBody ParkingFacilityRequest request) {
         ParkingFacility savedParkingFacility = parkingFacilityService.createParkingFacility(request);

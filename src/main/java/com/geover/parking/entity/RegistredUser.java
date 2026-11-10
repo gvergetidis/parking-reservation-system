@@ -19,7 +19,7 @@ public class RegistredUser extends User {
     private List<Vehicle> vehicles = new ArrayList<>();
 
     public RegistredUser(String fname, String lname, String email, String username, String password ) {
-        super(fname, lname, email, username, password);
+        super(fname, lname, email, username, password, Role.USER);
     }
 
     public void addVehicle(Vehicle vehicle){

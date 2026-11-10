@@ -10,9 +10,9 @@ import com.geover.parking.repository.UserRepository;
 
 @Service 
 public class CustomUserDetailsService implements org.springframework.security.core.userdetails.UserDetailsService {
-    private RegistredUserRepository userRepository;
+    private UserRepository userRepository;
 
-    public CustomUserDetailsService(RegistredUserRepository userRepository) {
+    public CustomUserDetailsService(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
 
@@ -25,7 +25,7 @@ public class CustomUserDetailsService implements org.springframework.security.co
         return org.springframework.security.core.userdetails.User.builder()
                 .username(user.getUsername())
                 .password(user.getPassword())
-                .roles("USER") // You can set roles based on your application's requirements
+                .roles(user.getRole().name())
                 .build();
     }
 }

@@ -20,6 +20,7 @@ public interface RegistredUserMapper {
     @Mapping(target = "email", source = "email")
     @Mapping(target = "username", source = "username")
     @Mapping(target = "password", source = "password")
+    @Mapping(target = "role", ignore = true)
     RegistredUser toEntity(RegistredUserRequest request);
 
     @Mapping(target = "id", source = "id")

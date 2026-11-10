@@ -16,7 +16,7 @@ import com.geover.parking.entity.ParkingFacility;
 public interface ParkingFacilityMapper {
 
     @Mapping(target = "id", ignore = true)
-
+    @Mapping(target = "parkingSpots", ignore = true)
     @Mapping(target = "contactInfo.email", source = "email")
     @Mapping(target = "contactInfo.telephone", source = "telephone")
     @Mapping(target = "area", ignore = true)

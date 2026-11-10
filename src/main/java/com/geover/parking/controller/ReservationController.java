@@ -9,6 +9,8 @@ import com.geover.parking.entity.Reservation;
 import com.geover.parking.mapper.ReservationMapper;
 import com.geover.parking.service.ReservationService;
 
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -25,9 +27,10 @@ public class ReservationController {
         this.reservationMapper = reservationMapper;
     }
 
+    @PreAuthorize("hasRole('USER')")
     @PostMapping
-    public ReservationResponse postReservation(@RequestBody ReservationRequest reservation) {
-        Reservation createdReservation = reservationService.createReservation(reservation);
+    public ReservationResponse postReservation(@RequestBody ReservationRequest reservation, Authentication authentication) {
+        Reservation createdReservation = reservationService.createReservation(reservation, authentication);
         return reservationMapper.toResponse(createdReservation);
     }
     

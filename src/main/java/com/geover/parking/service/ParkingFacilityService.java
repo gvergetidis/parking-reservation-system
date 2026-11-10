@@ -46,12 +46,6 @@ public class ParkingFacilityService {
             }
         }
 
-        // if (parkingFacility.getParkingSpots() != null) {
-        //     for (ParkingSpot spot : parkingFacility.getParkingSpots()) {
-        //         spot.setParkingFacility(parkingFacility);
-        //     }
-        // }
-
         return parkingFacilityRepository.save(parkingFacility);
     }
 

@@ -12,6 +12,6 @@ import lombok.Setter;
 public class Administrator extends User {
 
     public Administrator(String fname, String lname, String email, String username, String password) {
-        super(fname, lname, email, username, password);
+        super(fname, lname, email, username, password, Role.ADMIN);
     }
 }
