@@ -1,76 +1,14 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Parking API tester</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-<main>
-    <h1>Parking API tester</h1>
-    <p class="hint">Small helper page for testing the backend endpoints.</p>
-
-    <section class="card">
-        <h2>Authentication</h2>
-        <div class="forms">
-            <form id="signup-form">
-                <h3>POST /api/auth/signup</h3>
-                <input name="fname" placeholder="First name" required>
-                <input name="lname" placeholder="Last name" required>
-                <input name="email" type="email" placeholder="Email" required>
-                <input name="username" placeholder="Username" required>
-                <input name="password" type="password" placeholder="Password" required>
-                <button>Sign up</button>
-            </form>
-            <form id="signin-form">
-                <h3>POST /api/auth/signin</h3>
-                <input name="username" placeholder="Username" required>
-                <input name="password" type="password" placeholder="Password" required>
-                <button>Sign in</button>
-                <button type="button" class="secondary" id="logout">Clear token</button>
-            </form>
-        </div>
-        <p id="token-status">No token saved.</p>
-    </section>
-
-    <section class="card">
-        <h2>Parking facilities</h2>
-        <button id="get-facilities">GET /ParkingFacility</button>
-        <form id="facility-form">
-            <h3>POST /ParkingFacility</h3>
-            <input name="name" placeholder="Facility name" required>
-            <input name="telephone" placeholder="Telephone" required>
-            <input name="email" type="email" placeholder="Email" required>
-            <input name="areaId" type="number" placeholder="Area ID" required>
-            <input name="parkingSpotName" placeholder="Parking spot name">
-            <button>Create facility</button>
-        </form>
-    </section>
-
-    <section class="card forms">
-        <form id="vehicle-form">
-            <h2>Vehicle</h2>
-            <h3>POST /vehicles</h3>
-            <input name="licensePlate" placeholder="License plate" required>
-            <button>Create vehicle</button>
-        </form>
-        <form id="reservation-form">
-            <h2>Reservation</h2>
-            <h3>POST /reservations</h3>
-            <label>Start <input name="startDateTime" type="datetime-local" required></label>
-            <label>End <input name="endDateTime" type="datetime-local" required></label>
-            <input name="vehicle_id" type="number" placeholder="Vehicle ID" required>
-            <input name="parkingSpot_id" type="number" placeholder="Parking spot ID" required>
-            <button>Create reservation</button>
-        </form>
-    </section>
-
-    <section class="card">
-        <h2>Response</h2>
-        <pre id="response">Responses will appear here.</pre>
-    </section>
-</main>
-<script src="app.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f7f9" />
+    <title>Parkly — Parking made simple</title>
+    <script type="module" crossorigin src="/assets/index-ExlTNRo_.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DkAMiQ3i.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
 </html>

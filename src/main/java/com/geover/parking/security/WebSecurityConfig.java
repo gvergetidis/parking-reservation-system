@@ -42,7 +42,7 @@ public class WebSecurityConfig {
         http.csrf(csrf -> csrf.disable())
             .exceptionHandling(exception -> exception.authenticationEntryPoint(authEntrypointJwt))
             .authorizeHttpRequests(authorize -> authorize
-                .requestMatchers("/", "/index.html", "/app.js", "/style.css").permitAll()
+                .requestMatchers("/", "/index.html", "/app.js", "/style.css", "/assets/**", "/favicon.ico").permitAll()
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated());
