@@ -24,5 +24,7 @@ public interface ParkingFacilityMapper {
 
     @Mapping(target = "email", source = "contactInfo.email")
     @Mapping(target = "telephone", source = "contactInfo.telephone")
+    @Mapping(target = "areaId", source = "area.id")
+    @Mapping(target = "areaName", source = "area.name")
     ParkingFacilityResponse toResponse(ParkingFacility parkingFacility);
 }

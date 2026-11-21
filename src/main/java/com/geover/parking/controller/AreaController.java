@@ -7,6 +7,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.GetMapping;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import com.geover.parking.dto.AreaRequest;
 import com.geover.parking.dto.AreaResponse;
@@ -34,5 +37,10 @@ public class AreaController {
     public AreaResponse createArea(@Valid @RequestBody AreaRequest request) {
         Area savedArea = areaService.createArea(request);
         return areaMapper.toResponse(savedArea);
+    }
+
+    @GetMapping
+    public List<AreaResponse> getAreas() {
+        return areaService.getAllAreas().stream().map(areaMapper::toResponse).collect(Collectors.toList());
     }
 }

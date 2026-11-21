@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { divIcon } from "leaflet";
 import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
@@ -7,6 +7,9 @@ import "./tailwind.css";
 import {
   createArea,
   createParkingFacility,
+  getAreas,
+  getParkingFacilities,
+  getCurrentUser,
   saveToken,
   signIn,
   signUp,
@@ -522,7 +525,196 @@ function AdminPage({ areas, onAddArea, onAddFacility, onBack, onLogout }) {
   );
 }
 
-function Dashboard({ onLogout, onSearchParking, onAdmin }) {
+function AdminManagement({ onAddArea, onAddFacility, onBack, onLogout }) {
+  const [areas, setAreas] = useState([]);
+  const [facilities, setFacilities] = useState([]);
+
+  useEffect(() => {
+    Promise.all([
+      getAreas(),
+      getParkingFacilities()
+    ]).then(([loadedAreas, loadedFacilities]) => {
+      setAreas(loadedAreas);
+      setFacilities(loadedFacilities);
+    });
+  }, []);
+  
+  const [modal, setModal] = useState(null);
+  const [areaName, setAreaName] = useState("");
+  const [facility, setFacility] = useState({ name: "", telephone: "", email: "", areaId: "" });
+  const submit = async (event) => {
+    event.preventDefault();
+    if (modal === "area") { const saved = await onAddArea({ name: areaName }); setAreas(current => [...current, saved]); setAreaName(""); }
+    else { const saved = await onAddFacility({ ...facility, areaId: Number(facility.areaId), parkingSpots: [] }); setFacilities(current => [...current, saved]); setFacility({ name: "", telephone: "", email: "", areaId: "" }); }
+    setModal(null);
+  };
+  return(
+    <main className="min-h-screen bg-[#f6f7f9]">
+      <header className="border-b border-[#e7e9ee] bg-white">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
+          <Logo />
+          <div className="flex gap-4">
+            <button onClick={onBack} className="text-sm font-bold text-[#e46738]">
+              Back to dashboard
+            </button>
+            <button
+              onClick={onLogout}
+              className="rounded-xl border px-4 py-2 text-sm font-bold"
+            >
+              Log out
+            </button>
+          </div>
+        </div>
+      </header>
+      <div className="mx-auto max-w-7xl px-6 py-10 lg:px-10">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#e46738]">
+          ADMINISTRATION
+        </p>
+        <h1 className="mt-3 font-display text-4xl font-bold">
+          Manage parking locations
+        </h1>
+        <div className="mt-8 grid gap-8 lg:grid-cols-2">
+          <section>
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="font-display text-2xl font-bold">Areas</h2>
+              <button
+                onClick={() => setModal("area")}
+                className="rounded-xl bg-[#f27d4b] px-4 py-2 text-sm font-bold text-white"
+              >
+                + Add area
+              </button>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {areas.map((a) => (
+                <article
+                  key={a.id}
+                  className="rounded-2xl border bg-white p-5 shadow-sm"
+                >
+                  <p className="text-xs font-bold uppercase text-[#e46738]">Area</p>
+                  <h3 className="mt-2 font-display text-xl font-bold">{a.name}</h3>
+                </article>
+              ))}
+            </div>
+          </section>
+          <section>
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="font-display text-2xl font-bold">
+                Parking facilities
+              </h2>
+              <button
+                onClick={() => setModal("facility")}
+                className="rounded-xl bg-[#f27d4b] px-4 py-2 text-sm font-bold text-white"
+              >
+                + Add facility
+              </button>
+            </div>
+            <div className="space-y-4">
+              {facilities.map((f) => (
+                <article
+                  key={f.id || f.name}
+                  className="rounded-2xl border bg-white p-5 shadow-sm"
+                >
+                  <p className="text-xs font-bold uppercase text-[#e46738]">
+                    Parking facility
+                  </p>
+                  <h3 className="mt-2 font-display text-xl font-bold">{f.name}</h3>
+                  <p className="mt-2 text-sm text-[#667085]">{f.email}</p>
+                  <p className="text-sm text-[#667085]">{f.telephone}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+        </div>
+      </div>
+      {modal && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-[#172033]/50 px-6">
+          <form
+            onSubmit={submit}
+            className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl sm:p-8"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-2xl font-bold">
+                {modal === "area" ? "Add area" : "Add parking facility"}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setModal(null)}
+                className="text-2xl text-[#667085]"
+              >
+                ×
+              </button>
+            </div>
+            {modal === "area" ? (
+              <label className="mt-6 block">
+                <span className="mb-2 block text-sm font-semibold">Area name</span>
+                <input
+                  autoFocus
+                  className={inputClassName}
+                  value={areaName}
+                  onChange={(e) => setAreaName(e.target.value)}
+                  placeholder="e.g. Downtown"
+                  required
+                />
+              </label>
+            ) : (
+              <div className="mt-6 space-y-4">
+                <input
+                  autoFocus
+                  className={inputClassName}
+                  value={facility.name}
+                  onChange={(e) =>
+                    setFacility({ ...facility, name: e.target.value })
+                  }
+                  placeholder="Facility name"
+                  required
+                />
+                <input
+                  className={inputClassName}
+                  value={facility.telephone}
+                  onChange={(e) =>
+                    setFacility({ ...facility, telephone: e.target.value })
+                  }
+                  placeholder="Telephone"
+                  required
+                />
+                <input
+                  className={inputClassName}
+                  type="email"
+                  value={facility.email}
+                  onChange={(e) =>
+                    setFacility({ ...facility, email: e.target.value })
+                  }
+                  placeholder="Email"
+                  required
+                />
+                <select
+                  className={inputClassName}
+                  value={facility.areaId}
+                  onChange={(e) =>
+                    setFacility({ ...facility, areaId: e.target.value })
+                  }
+                  required
+                >
+                  <option value="">Select an area</option>
+                  {areas.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+            <button className={`${buttonClassName} mt-6`} type="submit">
+              {modal === "area" ? "Add area" : "Add facility"}
+            </button>
+          </form>
+        </div>
+      )}
+    </main>
+);
+}
+
+function Dashboard({ onLogout, onSearchParking, onAdmin, isAdmin }) {
   const [area, setArea] = useState("");
   const validArea = areas.includes(area);
   return (
@@ -531,12 +723,12 @@ function Dashboard({ onLogout, onSearchParking, onAdmin }) {
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
           <Logo />
           <div className="flex items-center gap-3">
-            <button
+            {isAdmin && <button
               onClick={onAdmin}
               className="rounded-xl bg-[#fff1eb] px-4 py-2 text-sm font-bold text-[#c6532b]"
             >
               Admin
-            </button>
+            </button>}
             <button
               onClick={onLogout}
               className="rounded-xl border border-[#d8dde6] px-4 py-2 text-sm font-bold text-[#344054]"
@@ -808,22 +1000,12 @@ function ParkingResults({ area, onBack }) {
 function App() {
   const [screen, setScreen] = useState("login");
   const [selectedArea, setSelectedArea] = useState("Athens");
-  const [adminAreas, setAdminAreas] = useState([
-    { id: 1, name: "Athens" },
-    { id: 2, name: "Thessaloniki" },
-    { id: 3, name: "Piraeus" },
-  ]);
-  const addArea = async (area) => {
-    const saved = await createArea(area);
-    setAdminAreas((current) => [...current, saved]);
-  };
-  const addFacility = (facility) => createParkingFacility(facility);
+  const [isAdmin, setIsAdmin] = useState(false);
   if (screen === "admin")
     return (
-      <AdminPage
-        areas={adminAreas}
-        onAddArea={addArea}
-        onAddFacility={addFacility}
+      <AdminManagement
+        onAddArea={createArea}
+        onAddFacility={createParkingFacility}
         onBack={() => setScreen("dashboard")}
         onLogout={() => setScreen("login")}
       />
@@ -843,13 +1025,14 @@ function App() {
           setSelectedArea(area);
           setScreen("results");
         }}
-        onAdmin={() => setScreen("admin")}
+        isAdmin={isAdmin}
+        onAdmin={() => isAdmin && setScreen("admin")}
       />
     );
   return screen === "login" ? (
     <Login
       onRegister={() => setScreen("register")}
-      onLogin={() => setScreen("dashboard")}
+      onLogin={async () => { const user = await getCurrentUser(); setIsAdmin(user.role === "ADMIN"); setScreen("dashboard"); }}
     />
   ) : (
     <Register onLogin={() => setScreen("login")} />

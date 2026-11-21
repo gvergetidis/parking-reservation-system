@@ -6,6 +6,7 @@ import com.geover.parking.dto.AreaRequest;
 import com.geover.parking.entity.Area;
 import com.geover.parking.mapper.AreaMapper;
 import com.geover.parking.repository.AreaRepository;
+import java.util.List;
 
 @Service
 public class AreaService {
@@ -21,5 +22,9 @@ public class AreaService {
     public Area createArea(AreaRequest request) {
         Area area = areaMapper.toEntity(request);
         return areaRepository.save(area);
+    }
+
+    public List<Area> getAllAreas() {
+        return areaRepository.findAll();
     }
 }

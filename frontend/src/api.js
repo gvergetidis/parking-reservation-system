@@ -71,6 +71,10 @@ export function saveToken(token) {
   }
 }
 
+export function getCurrentUser() {
+  return request('/api/auth/me');
+}
+
 export function createArea(area) {
   return request('/areas', {
     method: 'POST',
@@ -83,4 +87,12 @@ export function createParkingFacility(facility) {
     method: 'POST',
     body: JSON.stringify(facility),
   });
+}
+
+export function getAreas() {
+  return request('/areas');
+}
+
+export function getParkingFacilities() {
+  return request('/ParkingFacility');
 }

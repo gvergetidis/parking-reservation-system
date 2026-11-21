@@ -7,13 +7,17 @@ public class ParkingFacilityResponse {
     private String name;
     private String telephone;   
     private String email;
+    private Integer areaId;
+    private String areaName;
     List<ParkingSpotResponse> parkingSpots;
     
-    public ParkingFacilityResponse(Integer id, String name, String telephone, String email, List<ParkingSpotResponse> parkingSpots) {
+    public ParkingFacilityResponse(Integer id, String name, String telephone, String email, Integer areaId, String areaName, List<ParkingSpotResponse> parkingSpots) {
         this.id = id;
         this.name = name;
         this.telephone = telephone;
         this.email = email;
+        this.areaId = areaId;
+        this.areaName = areaName;
         this.parkingSpots = parkingSpots;
     }
 
@@ -37,4 +41,7 @@ public class ParkingFacilityResponse {
     public List<ParkingSpotResponse> getParkingSpots() {
         return parkingSpots;
     }
+
+    public Integer getAreaId() { return areaId; }
+    public String getAreaName() { return areaName; }
 }
