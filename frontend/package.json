@@ -16,6 +16,7 @@
     "postcss": "latest",
     "react": "latest",
     "react-dom": "latest",
+    "react-router-dom": "^7.9.6",
     "react-leaflet": "^5.0.0",
     "tailwindcss": "latest",
     "vite": "latest"

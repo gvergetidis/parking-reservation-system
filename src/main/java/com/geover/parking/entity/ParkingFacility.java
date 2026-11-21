@@ -16,6 +16,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -31,6 +32,14 @@ public class ParkingFacility {
     @NotBlank
     @Column(nullable = false)
     private String name; 
+
+    @NotNull
+    @Column(nullable = false)
+    private Double latitude;
+
+    @NotNull
+    @Column(nullable = false)
+    private Double longitude;
 
     @Embedded
     private ContactInfo contactInfo;

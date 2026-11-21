@@ -1,0 +1,452 @@
+import React, { useEffect, useState } from "react";
+import { MapContainer, Marker, Popup, TileLayer, useMapEvents } from "react-leaflet";
+import {
+  createArea,
+  createParkingFacility,
+  getAreas,
+  getParkingFacilities,
+} from "../api";
+import { Logo, inputClassName, buttonClassName } from "../components/shared";
+export function AdminPage({ areas, onAddArea, onAddFacility, onBack, onLogout }) {
+  const [areaName, setAreaName] = useState("");
+  const [facility, setFacility] = useState({
+    name: "",
+    telephone: "",
+    email: "",
+    areaId: "",
+  });
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  async function submitArea(event) {
+    event.preventDefault();
+    setMessage("");
+    setError("");
+    try {
+      await onAddArea({ name: areaName.trim() });
+      setAreaName("");
+      setMessage("Area added successfully.");
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  }
+  async function submitFacility(event) {
+    event.preventDefault();
+    setMessage("");
+    setError("");
+    try {
+      await onAddFacility({
+        ...facility,
+        areaId: Number(facility.areaId),
+        parkingSpots: [],
+      });
+      setFacility({ name: "", telephone: "", email: "", areaId: "" });
+      setMessage("Facility added successfully.");
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  }
+  return (
+    <main className="min-h-screen bg-[#f6f7f9]">
+      <header className="border-b border-[#e7e9ee] bg-white">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
+          <Logo />
+          <div className="flex items-center gap-5">
+            <button
+              onClick={onBack}
+              className="text-sm font-bold text-[#e46738]"
+            >
+              Back to dashboard
+            </button>
+            <button
+              onClick={onLogout}
+              className="rounded-xl border border-[#d8dde6] px-4 py-2 text-sm font-bold text-[#344054]"
+            >
+              Log out
+            </button>
+          </div>
+        </div>
+      </header>
+      <div className="mx-auto max-w-7xl px-6 py-10 lg:px-10 lg:py-14">
+        <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#e46738]">
+          ADMINISTRATION
+        </p>
+        <h1 className="font-display text-4xl font-bold tracking-tight text-[#172033]">
+          Manage parking locations
+        </h1>
+        <p className="mt-3 text-base text-[#667085]">
+          Add areas and connect parking facilities to them.
+        </p>
+        {(message || error) && (
+          <p
+            className={`mt-6 rounded-xl p-4 text-sm ${
+              error ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700"
+            }`}
+          >
+            {error || message}
+          </p>
+        )}
+        <div className="mt-8 grid gap-6 lg:grid-cols-2">
+          <form
+            onSubmit={submitArea}
+            className="rounded-3xl border border-[#e7e9ee] bg-white p-6 shadow-sm sm:p-8"
+          >
+            <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#e46738]">
+              Areas
+            </p>
+            <h2 className="mt-2 font-display text-2xl font-bold">
+              Add a new area
+            </h2>
+            <label className="mt-6 block">
+              <span className="mb-2 block text-sm font-semibold text-[#344054]">
+                Area name
+              </span>
+              <input
+                className={inputClassName}
+                value={areaName}
+                onChange={(e) => setAreaName(e.target.value)}
+                placeholder="e.g. Downtown"
+                required
+              />
+            </label>
+            <button className={`${buttonClassName} mt-6`} type="submit">
+              Add area
+            </button>
+            <div className="mt-6 flex flex-wrap gap-2">
+              {areas.map((area) => (
+                <span
+                  key={area.id}
+                  className="rounded-full bg-[#fff1eb] px-3 py-1.5 text-xs font-bold text-[#c6532b]"
+                >
+                  {area.name}
+                </span>
+              ))}
+            </div>
+          </form>
+          <form
+            onSubmit={submitFacility}
+            className="rounded-3xl border border-[#e7e9ee] bg-white p-6 shadow-sm sm:p-8"
+          >
+            <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#e46738]">
+              Facilities
+            </p>
+            <h2 className="mt-2 font-display text-2xl font-bold">
+              Add a parking facility
+            </h2>
+            <div className="mt-6 space-y-4">
+              <label className="block">
+                <span className="mb-2 block text-sm font-semibold text-[#344054]">
+                  Facility name
+                </span>
+                <input
+                  className={inputClassName}
+                  value={facility.name}
+                  onChange={(e) =>
+                    setFacility({ ...facility, name: e.target.value })
+                  }
+                  placeholder="e.g. Central Square Parking"
+                  required
+                />
+              </label>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className="mb-2 block text-sm font-semibold text-[#344054]">
+                    Telephone
+                  </span>
+                  <input
+                    className={inputClassName}
+                    value={facility.telephone}
+                    onChange={(e) =>
+                      setFacility({ ...facility, telephone: e.target.value })
+                    }
+                    placeholder="210 555 0123"
+                    required
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-2 block text-sm font-semibold text-[#344054]">
+                    Email
+                  </span>
+                  <input
+                    className={inputClassName}
+                    type="email"
+                    value={facility.email}
+                    onChange={(e) =>
+                      setFacility({ ...facility, email: e.target.value })
+                    }
+                    placeholder="hello@example.com"
+                    required
+                  />
+                </label>
+              </div>
+              <label className="block">
+                <span className="mb-2 block text-sm font-semibold text-[#344054]">
+                  Area
+                </span>
+                <select
+                  className={inputClassName}
+                  value={facility.areaId}
+                  onChange={(e) =>
+                    setFacility({ ...facility, areaId: e.target.value })
+                  }
+                  required
+                >
+                  <option value="">Select an area</option>
+                  {areas.map((area) => (
+                    <option key={area.id} value={area.id}>
+                      {area.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <button
+              className={`${buttonClassName} mt-6`}
+              type="submit"
+              disabled={!areas.length}
+            >
+              Add facility
+            </button>
+          </form>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+export function AdminManagement({ onAddArea, onAddFacility, onBack, onLogout }) {
+  const [areas, setAreas] = useState([]);
+  const [facilities, setFacilities] = useState([]);
+
+  useEffect(() => {
+    Promise.all([
+      getAreas(),
+      getParkingFacilities()
+    ]).then(([loadedAreas, loadedFacilities]) => {
+      setAreas(loadedAreas);
+      setFacilities(loadedFacilities);
+    });
+  }, []);
+  
+  const [modal, setModal] = useState(null);
+  const [areaName, setAreaName] = useState("");
+  const [facility, setFacility] = useState({ name: "", telephone: "", email: "", latitude: "", longitude: "", areaId: "" });
+  const submit = async (event) => {
+    event.preventDefault();
+    if (modal === "area") { const saved = await onAddArea({ name: areaName }); setAreas(current => [...current, saved]); setAreaName(""); }
+    else { const saved = await onAddFacility({ ...facility, latitude: Number(facility.latitude), longitude: Number(facility.longitude), areaId: Number(facility.areaId), parkingSpots: [] }); setFacilities(current => [...current, saved]); setFacility({ name: "", telephone: "", email: "", latitude: "", longitude: "", areaId: "" }); }
+    setModal(null);
+  };
+  return(
+    <main className="min-h-screen bg-[#f6f7f9]">
+      <header className="border-b border-[#e7e9ee] bg-white">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
+          <Logo />
+          <div className="flex gap-4">
+            <button onClick={onBack} className="text-sm font-bold text-[#e46738]">
+              Back to dashboard
+            </button>
+            <button
+              onClick={onLogout}
+              className="rounded-xl border px-4 py-2 text-sm font-bold"
+            >
+              Log out
+            </button>
+          </div>
+        </div>
+      </header>
+      <div className="mx-auto max-w-7xl px-6 py-10 lg:px-10">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#e46738]">
+          ADMINISTRATION
+        </p>
+        <h1 className="mt-3 font-display text-4xl font-bold">
+          Manage parking locations
+        </h1>
+        <div className="mt-8 grid gap-8 lg:grid-cols-2">
+          <section>
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="font-display text-2xl font-bold">Areas</h2>
+              <button
+                onClick={() => setModal("area")}
+                className="rounded-xl bg-[#f27d4b] px-4 py-2 text-sm font-bold text-white"
+              >
+                + Add area
+              </button>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {areas.map((a) => (
+                <article
+                  key={a.id}
+                  className="rounded-2xl border bg-white p-5 shadow-sm"
+                >
+                  <p className="text-xs font-bold uppercase text-[#e46738]">Area</p>
+                  <h3 className="mt-2 font-display text-xl font-bold">{a.name}</h3>
+                </article>
+              ))}
+            </div>
+          </section>
+          <section>
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="font-display text-2xl font-bold">
+                Parking facilities
+              </h2>
+              <button
+                onClick={() => setModal("facility")}
+                className="rounded-xl bg-[#f27d4b] px-4 py-2 text-sm font-bold text-white"
+              >
+                + Add facility
+              </button>
+            </div>
+            <div className="space-y-4">
+              {facilities.map((f) => (
+                <article
+                  key={f.id || f.name}
+                  className="rounded-2xl border bg-white p-5 shadow-sm"
+                >
+                  <p className="text-xs font-bold uppercase text-[#e46738]">
+                    Parking facility
+                  </p>
+                  <h3 className="mt-2 font-display text-xl font-bold">{f.name}</h3>
+                  <p className="mt-2 text-sm text-[#667085]">{f.email}</p>
+                  <p className="text-sm text-[#667085]">{f.telephone}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+        </div>
+      </div>
+      {modal && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-[#172033]/50 px-6">
+          <form
+            onSubmit={submit}
+            className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl sm:p-8"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-2xl font-bold">
+                {modal === "area" ? "Add area" : "Add parking facility"}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setModal(null)}
+                className="text-2xl text-[#667085]"
+              >
+                Ãƒâ€”
+              </button>
+            </div>
+            {modal === "area" ? (
+              <label className="mt-6 block">
+                <span className="mb-2 block text-sm font-semibold">Area name</span>
+                <input
+                  autoFocus
+                  className={inputClassName}
+                  value={areaName}
+                  onChange={(e) => setAreaName(e.target.value)}
+                  placeholder="e.g. Downtown"
+                  required
+                />
+              </label>
+            ) : (
+              <div className="mt-6 space-y-4">
+                <div>
+                  <p className="mb-2 text-sm font-semibold">Choose location</p>
+                  <p className="mb-3 text-xs text-[#667085]">Click the map to set the facility coordinates.</p>
+                  <div className="overflow-hidden rounded-2xl border border-[#d8dde6]">
+                    <MapContainer
+                      center={[
+                        Number(facility.latitude) || 37.9838,
+                        Number(facility.longitude) || 23.7275,
+                      ]}
+                      zoom={13}
+                      scrollWheelZoom
+                      className="h-56 w-full"
+                    >
+                      <TileLayer
+                        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                      />
+                      <LocationPicker
+                        position={facility.latitude && facility.longitude ? facility : null}
+                        onPick={(position) => setFacility({ ...facility, ...position })}
+                      />
+                    </MapContainer>
+                  </div>
+                </div>
+                <input
+                  autoFocus
+                  className={inputClassName}
+                  value={facility.name}
+                  onChange={(e) =>
+                    setFacility({ ...facility, name: e.target.value })
+                  }
+                  placeholder="Facility name"
+                  required
+                />
+                <input
+                  className={inputClassName}
+                  value={facility.telephone}
+                  onChange={(e) =>
+                    setFacility({ ...facility, telephone: e.target.value })
+                  }
+                  placeholder="Telephone"
+                  required
+                />
+                <input
+                  className={inputClassName}
+                  type="number"
+                  step="any"
+                  min="-90"
+                  max="90"
+                  value={facility.latitude}
+                  onChange={(e) => setFacility({ ...facility, latitude: e.target.value })}
+                  placeholder="Latitude"
+                  required
+                />
+                <input
+                  className={inputClassName}
+                  type="number"
+                  step="any"
+                  min="-180"
+                  max="180"
+                  value={facility.longitude}
+                  onChange={(e) => setFacility({ ...facility, longitude: e.target.value })}
+                  placeholder="Longitude"
+                  required
+                />
+                <input
+                  className={inputClassName}
+                  type="email"
+                  value={facility.email}
+                  onChange={(e) =>
+                    setFacility({ ...facility, email: e.target.value })
+                  }
+                  placeholder="Email"
+                  required
+                />
+                <select
+                  className={inputClassName}
+                  value={facility.areaId}
+                  onChange={(e) =>
+                    setFacility({ ...facility, areaId: e.target.value })
+                  }
+                  required
+                >
+                  <option value="">Select an area</option>
+                  {areas.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+            <button className={`${buttonClassName} mt-6`} type="submit">
+              {modal === "area" ? "Add area" : "Add facility"}
+            </button>
+          </form>
+        </div>
+      )}
+    </main>
+);
+}
+
+
