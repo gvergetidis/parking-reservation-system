@@ -13,3 +13,30 @@
     font-family: 'Space Grotesk', sans-serif;
   }
 }
+
+.parking-pin-container {
+  background: transparent;
+  border: 0;
+}
+
+.parking-pin {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 4px solid white;
+  border-radius: 9999px;
+  color: white;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 4px 10px rgb(23 32 51 / 30%);
+}
+
+.parking-pin--available {
+  background: #f27d4b;
+}
+
+.parking-pin--full {
+  background: #667085;
+}

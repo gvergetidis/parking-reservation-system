@@ -11,6 +11,8 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': 'http://localhost:8083',
+      '/areas': 'http://localhost:8083',
+      '/ParkingFacility': 'http://localhost:8083',
     },
   },
 });

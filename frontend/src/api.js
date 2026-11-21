@@ -1,9 +1,24 @@
-const API_BASE_URL = '/api';
+// Authentication is mapped under /api in Spring; the resource controllers
+// are mapped directly at /areas and /ParkingFacility.
+const API_BASE_URL = '';
 
 async function request(endpoint, options = {}) {
+  const storedToken = localStorage.getItem('token');
+  // Spring returns the JWT as a plain string, while some configurations may
+  // return it as { token: "..." } or a JSON-quoted string. Normalize all
+  // supported forms before building the Authorization header.
+  let token = storedToken;
+  try {
+    const parsed = storedToken ? JSON.parse(storedToken) : null;
+    token = typeof parsed === 'string' ? parsed : parsed?.token ?? storedToken;
+  } catch {
+    token = storedToken;
+  }
+  token = token?.trim();
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     headers: {
       'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },
     ...options,
@@ -34,19 +49,38 @@ function getErrorMessage(body, status) {
 }
 
 export function signIn(credentials) {
-  return request('/auth/signin', {
+  return request('/api/auth/signin', {
     method: 'POST',
     body: JSON.stringify(credentials),
   });
 }
 
 export function signUp(user) {
-  return request('/auth/signup', {
+  return request('/api/auth/signup', {
     method: 'POST',
     body: JSON.stringify(user),
   });
 }
 
 export function saveToken(token) {
-  localStorage.setItem('token', token);
+  const normalizedToken = typeof token === 'string'
+    ? token.replace(/^"|"$/g, '').trim()
+    : token?.token;
+  if (normalizedToken) {
+    localStorage.setItem('token', normalizedToken);
+  }
+}
+
+export function createArea(area) {
+  return request('/areas', {
+    method: 'POST',
+    body: JSON.stringify(area)
+  });
+}
+
+export function createParkingFacility(facility) {
+  return request('/ParkingFacility', {
+    method: 'POST',
+    body: JSON.stringify(facility),
+  });
 }
