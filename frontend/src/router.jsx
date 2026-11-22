@@ -5,6 +5,7 @@ import {
   Routes,
   useLocation,
   useNavigate,
+  useParams,
   useSearchParams,
 } from "react-router-dom";
 import {
@@ -19,6 +20,9 @@ import { Dashboard } from "./screens/Dashboard";
 import { Login } from "./screens/Login";
 import { ParkingResults } from "./screens/ParkingResults";
 import { Register } from "./screens/Register";
+import { FacilityDetails } from "./screens/FacilityDetails";
+import { Reservation } from "./screens/Reservation";
+import { Vehicles } from "./screens/Vehicles";
 
 function RequireAuth({ authenticated, children }) {
   return authenticated ? children : <Navigate to="/login" replace />;
@@ -75,10 +79,14 @@ export default function AppRoutes() {
         onSearchParking={(areaId) => navigate(`/results?areaId=${areaId}`)}
         isAdmin={isAdmin}
         onAdmin={() => isAdmin && navigate("/admin")}
+        onVehicles={() => navigate("/vehicles")}
       /></RequireAuth>} />
+      <Route path="/vehicles" element={<RequireAuth authenticated={authenticated}><Vehicles onLogout={logout} /></RequireAuth>} />
       <Route path="/results" element={<RequireAuth authenticated={authenticated}><ResultsRoute
         areas={areas} facilities={facilities} onBack={() => navigate("/dashboard")}
       /></RequireAuth>} />
+      <Route path="/facilities/:facilityId" element={<RequireAuth authenticated={authenticated}><FacilityRoute facilities={facilities} onBack={() => navigate(-1)} /></RequireAuth>} />
+      <Route path="/reserve/:facilityId" element={<RequireAuth authenticated={authenticated}><ReservationRoute facilities={facilities} onBack={() => navigate(-1)} /></RequireAuth>} />
       <Route path="/admin" element={<RequireAuth authenticated={authenticated}>
         {isAdmin ? <AdminManagement
           onAddArea={createArea}
@@ -90,4 +98,15 @@ export default function AppRoutes() {
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   );
+}
+
+function FacilityRoute({ facilities, onBack }) {
+  const { facilityId } = useParams();
+  const facility = facilities.find((item) => item.id === Number(facilityId));
+  return <FacilityDetails facility={facility} onBack={onBack} />;
+}
+
+function ReservationRoute({ facilities, onBack }) {
+  const { facilityId } = useParams();
+  return <Reservation facility={facilities.find((item) => item.id === Number(facilityId))} onBack={onBack} />;
 }

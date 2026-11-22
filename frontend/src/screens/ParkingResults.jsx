@@ -8,6 +8,7 @@ export function ParkingResults({ areaId, areas, facilities, onBack }) {
     areaId: Number.isNaN(initialAreaId) ? areas[0]?.id ?? "" : initialAreaId,
     from: "09:00",
     to: "12:00",
+    date: new Date().toISOString().slice(0, 10),
   });
   const selectedArea = areas.find((area) => area.id === Number(filters.areaId));
   const visibleFacilities = useMemo(
@@ -34,6 +35,10 @@ export function ParkingResults({ areaId, areas, facilities, onBack }) {
         </h1>
         <section className="mt-7 grid gap-4 rounded-2xl border border-[#e7e9ee] bg-white p-5 shadow-sm md:grid-cols-[1.5fr_1fr_1fr_auto]">
           <label>
+            <span className="mb-2 block text-xs font-bold uppercase text-[#667085]">Date</span>
+            <input type="date" value={filters.date} onChange={(event) => setFilters({ ...filters, date: event.target.value })} className={inputClassName} />
+          </label>
+          <label>
             <span className="mb-2 block text-xs font-bold uppercase text-[#667085]">Area</span>
             <select
               value={filters.areaId}
@@ -55,7 +60,7 @@ export function ParkingResults({ areaId, areas, facilities, onBack }) {
         </section>
         <div className="mt-8 grid gap-6 lg:grid-cols-[1.1fr_.9fr]">
           <section className="overflow-hidden rounded-3xl border border-[#d8dde6] shadow-sm">
-            <ParkingMap facilities={visibleFacilities} />
+            <ParkingMap facilities={visibleFacilities} searchParams={`?date=${filters.date}&from=${filters.from}&to=${filters.to}`} />
           </section>
           <section>
             <div className="mb-4 flex items-center justify-between">
@@ -70,6 +75,10 @@ export function ParkingResults({ areaId, areas, facilities, onBack }) {
                   address: facility.areaName,
                   price: "",
                   spaces: facility.parkingSpots?.length ?? 0,
+                  areaId: facility.areaId,
+                  date: filters.date,
+                  from: filters.from,
+                  to: filters.to,
                 }} />
               ))}
               {visibleFacilities.length === 0 && (

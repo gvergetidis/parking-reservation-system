@@ -13,6 +13,8 @@ export default defineConfig({
       '/api': 'http://localhost:8083',
       '/areas': 'http://localhost:8083',
       '/ParkingFacility': 'http://localhost:8083',
+      '/vehicles': 'http://localhost:8083',
+      '/reservations': 'http://localhost:8083',
     },
   },
 });

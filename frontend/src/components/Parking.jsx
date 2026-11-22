@@ -1,5 +1,6 @@
 import React from "react";
 import { divIcon } from "leaflet";
+import { Link } from "react-router-dom";
 import { MapContainer, Marker, Popup, TileLayer, useMapEvents } from "react-leaflet";
 function parkingIcon(parking) {
   return divIcon({
@@ -21,7 +22,7 @@ export function LocationPicker({ position, onPick }) {
   return position ? <Marker position={[Number(position.latitude), Number(position.longitude)]} /> : null;
 }
 
-export function ParkingMap({ facilities }) {
+export function ParkingMap({ facilities, searchParams = "" }) {
   return (
     <MapContainer
       center={[37.9751, 23.7319]}
@@ -45,6 +46,10 @@ export function ParkingMap({ facilities }) {
             {parking.areaName}
             <br />
             {parking.spaces ? `${parking.spaces} spaces available` : "Full"}
+            <br />
+            <Link className="font-bold text-[#e46738]" to={`/facilities/${parking.id}${searchParams}`}>
+              View facility details →
+            </Link>
           </Popup>
         </Marker>
       ))}
@@ -92,6 +97,9 @@ export function ParkingCard({ parking }) {
             >
               {isAvailable ? "View spaces" : "Unavailable"}
             </button>
+              <Link to={`/facilities/${parking.id}?date=${parking.date ?? ""}&from=${parking.from ?? "09:00"}&to=${parking.to ?? "12:00"}`} className="text-sm font-bold text-[#e46738]">
+              View details
+            </Link>
           </div>
         </div>
       </div>

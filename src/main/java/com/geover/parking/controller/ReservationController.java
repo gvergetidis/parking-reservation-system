@@ -9,8 +9,11 @@ import com.geover.parking.entity.Reservation;
 import com.geover.parking.mapper.ReservationMapper;
 import com.geover.parking.service.ReservationService;
 
+import java.util.List;
+
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -32,6 +35,14 @@ public class ReservationController {
     public ReservationResponse postReservation(@RequestBody ReservationRequest reservation, Authentication authentication) {
         Reservation createdReservation = reservationService.createReservation(reservation, authentication);
         return reservationMapper.toResponse(createdReservation);
+    }
+
+    @GetMapping
+    public List<ReservationResponse> getReservations(Authentication authentication) {
+        List<Reservation> reservations = reservationService.getAllReservations(authentication.getName());
+        return reservations.stream()
+                .map(reservationMapper::toResponse)
+                .toList();
     }
     
 }

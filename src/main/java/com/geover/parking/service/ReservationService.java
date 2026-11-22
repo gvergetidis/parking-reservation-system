@@ -1,5 +1,9 @@
 package com.geover.parking.service;
 
+import com.geover.parking.ParkingApplication;
+
+import java.util.List;
+
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
@@ -14,6 +18,7 @@ import com.geover.parking.repository.VehicleRepository;
 
 @Service 
 public class ReservationService {
+
     private final ReservationRepository reservationRepository;
     private final VehicleRepository vehicleRepository;
     private final RegistredUserRepository registredUserRepository;
@@ -26,6 +31,13 @@ public class ReservationService {
         this.parkingSpotRepository = parkingSpotRepository;
         this.reservationMapper = reservationMapper;
         this.registredUserRepository = registredUserRepository;
+
+    }
+
+    public List<Reservation> getAllReservations(String username) {
+        RegistredUser user = registredUserRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("Registered user not found"));
+        return reservationRepository.findAllByRegistredUser(user);
     }
     
     public Reservation createReservation(ReservationRequest reservationRequest, Authentication authentication) {
@@ -38,9 +50,12 @@ public class ReservationService {
         reservation.setRegistredUser(user);
 
         //verify that the selected vehicle belongs to the authenticated user
-        // if (!reservation.getVehicle().getRegistredUser().getUsername().equals(username)) {
-        //     throw new RuntimeException("Selected vehicle does not belong to the authenticated user");
-        // }
+        if (!reservation.getVehicle().getRegistredUser().getId().equals(user.getId())) {
+            throw new RuntimeException("Selected vehicle does not belong to the authenticated user");
+        }
+        if (parkingSpotRepository.isParkingSpotReserved(reservation.getParkingSpot().getId(), reservation.getStartDateTime(), reservation.getEndDateTime())) {
+            throw new RuntimeException("Selected parking spot is already reserved for the selected time range");
+        }
         return reservationRepository.save(reservation);
     }
 }

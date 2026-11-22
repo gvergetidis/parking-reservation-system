@@ -1,5 +1,6 @@
 package com.geover.parking.service;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
@@ -23,12 +24,14 @@ public class ParkingFacilityService {
     private final ParkingFacilityRepository parkingFacilityRepository;
     private final ParkingFacilityMapper parkingFacilityMapper;
     private final AreaRepository areaRepository;
+    private final ParkingSpotRepository parkingSpotRepository;
 
     public ParkingFacilityService(ParkingFacilityRepository parkingFacilityRepository,
             ParkingFacilityMapper parkingFacilityMapper, AreaRepository areaRepository, ParkingSpotRepository parkingSpotRepository) {
         this.parkingFacilityRepository = parkingFacilityRepository;
         this.parkingFacilityMapper = parkingFacilityMapper;
         this.areaRepository = areaRepository;
+        this.parkingSpotRepository = parkingSpotRepository;
     }
 
     @Transactional
@@ -52,5 +55,18 @@ public class ParkingFacilityService {
 	public List<ParkingFacility> getAllParkingFacilities() {
         return parkingFacilityRepository.findAll().stream()
                 .toList();
+    }
+
+    public List<ParkingSpot> getAvailableParkingSpots(Integer parkingFacilityId, java.time.LocalDateTime startTime, java.time.LocalDateTime endTime) {
+        ParkingFacility parkingFacility = parkingFacilityRepository.findById(parkingFacilityId)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid parking facility ID"));
+        List<ParkingSpot> availableSpots = new ArrayList<>();
+        for (ParkingSpot spot : parkingFacility.getParkingSpots()) {
+            boolean isOccupied = parkingSpotRepository.isParkingSpotReserved(spot.getId(), startTime, endTime);
+            if (!isOccupied) {
+                availableSpots.add(spot);
+            }
+        }
+        return availableSpots;
     }
 }

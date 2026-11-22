@@ -37,8 +37,8 @@ public class VehicleController {
     }
 
     @GetMapping
-    public List<VehicleResponse> getVehicles() {
-        return vehicleService.getAllVehicles().stream()
+    public List<VehicleResponse> getVehicles(Authentication authentication) {
+        return vehicleService.getAllVehicles(authentication.getName()).stream()
                 .map(vehicleMapper::toResponse)
                 .toList();
     }

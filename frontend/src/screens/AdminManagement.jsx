@@ -7,6 +7,7 @@ import {
   getParkingFacilities,
 } from "../api";
 import { Logo, inputClassName, buttonClassName } from "../components/shared";
+import { LocationPicker } from "../components/Parking";
 export function AdminPage({ areas, onAddArea, onAddFacility, onBack, onLogout }) {
   const [areaName, setAreaName] = useState("");
   const [facility, setFacility] = useState({
@@ -230,11 +231,35 @@ export function AdminManagement({ onAddArea, onAddFacility, onBack, onLogout }) 
   
   const [modal, setModal] = useState(null);
   const [areaName, setAreaName] = useState("");
-  const [facility, setFacility] = useState({ name: "", telephone: "", email: "", latitude: "", longitude: "", areaId: "" });
+  const [facility, setFacility] = useState({ name: "", telephone: "", email: "", latitude: "", longitude: "", areaId: "", rows: "", columns: "" });
+  const generateParkingSpots = (rows, columns) => {
+    const parkingSpots = [];
+    for (let row = 0; row < rows; row += 1) {
+      for (let column = 1; column <= columns; column += 1) {
+        parkingSpots.push({
+          name: `${String.fromCharCode(65 + row)}${column}`,
+        });
+      }
+    }
+    return parkingSpots;
+  };
   const submit = async (event) => {
     event.preventDefault();
     if (modal === "area") { const saved = await onAddArea({ name: areaName }); setAreas(current => [...current, saved]); setAreaName(""); }
-    else { const saved = await onAddFacility({ ...facility, latitude: Number(facility.latitude), longitude: Number(facility.longitude), areaId: Number(facility.areaId), parkingSpots: [] }); setFacilities(current => [...current, saved]); setFacility({ name: "", telephone: "", email: "", latitude: "", longitude: "", areaId: "" }); }
+    else {
+      const rows = Number(facility.rows);
+      const columns = Number(facility.columns);
+      const { rows: _rows, columns: _columns, ...facilityData } = facility;
+      const saved = await onAddFacility({
+        ...facilityData,
+        latitude: Number(facility.latitude),
+        longitude: Number(facility.longitude),
+        areaId: Number(facility.areaId),
+        parkingSpots: generateParkingSpots(rows, columns),
+      });
+      setFacilities(current => [...current, saved]);
+      setFacility({ name: "", telephone: "", email: "", latitude: "", longitude: "", areaId: "", rows: "", columns: "" });
+    }
     setModal(null);
   };
   return(
@@ -422,6 +447,33 @@ export function AdminManagement({ onAddArea, onAddFacility, onBack, onLogout }) 
                   placeholder="Email"
                   required
                 />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="block">
+                    <span className="mb-2 block text-sm font-semibold">Rows</span>
+                    <input
+                      className={inputClassName}
+                      type="number"
+                      min="1"
+                      max="26"
+                      value={facility.rows}
+                      onChange={(e) => setFacility({ ...facility, rows: e.target.value })}
+                      placeholder="e.g. 3"
+                      required
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="mb-2 block text-sm font-semibold">Columns</span>
+                    <input
+                      className={inputClassName}
+                      type="number"
+                      min="1"
+                      value={facility.columns}
+                      onChange={(e) => setFacility({ ...facility, columns: e.target.value })}
+                      placeholder="e.g. 2"
+                      required
+                    />
+                  </label>
+                </div>
                 <select
                   className={inputClassName}
                   value={facility.areaId}

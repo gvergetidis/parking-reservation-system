@@ -70,7 +70,7 @@ export function AuthLayout({ eyebrow, title, subtitle, children }) {
           </p>
         </div>
         <p className="relative text-sm text-[#98a2b3]">
-          Ã‚Â© 2026 Parkly. Parking made simple.
+          2026 Parkly. Parking made simple.
         </p>
       </section>
       <section className="flex min-h-screen items-center justify-center px-6 py-10 sm:px-12">

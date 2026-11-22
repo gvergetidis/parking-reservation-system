@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Logo, inputClassName, recentReservations, similarAreas } from "../components/shared";
-export function Dashboard({ areas, onLogout, onSearchParking, onAdmin, isAdmin }) {
+export function Dashboard({ areas, onLogout, onSearchParking, onAdmin, onVehicles, isAdmin }) {
   const [areaQuery, setAreaQuery] = useState("");
   const [selectedArea, setSelectedArea] = useState(null);
   const suggestions = similarAreas(areaQuery, areas);
@@ -10,6 +10,7 @@ export function Dashboard({ areas, onLogout, onSearchParking, onAdmin, isAdmin }
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
           <Logo />
           <div className="flex items-center gap-3">
+            <button onClick={onVehicles} className="rounded-xl px-3 py-2 text-sm font-bold text-[#667085] hover:text-[#e46738]">My vehicles</button>
             {isAdmin && <button
               onClick={onAdmin}
               className="rounded-xl bg-[#fff1eb] px-4 py-2 text-sm font-bold text-[#c6532b]"
@@ -107,10 +108,10 @@ export function Dashboard({ areas, onLogout, onSearchParking, onAdmin, isAdmin }
                   {reservation.facility}
                 </h3>
                 <p className="mt-1 text-sm text-[#667085]">
-                  {reservation.area} Ã‚Â· Spot {reservation.spot}
+                  {reservation.area} Spot {reservation.spot}
                 </p>
                 <p className="mt-5 border-t border-[#eef0f3] pt-4 text-sm text-[#667085]">
-                  {reservation.date} Ã‚Â· {reservation.time}
+                  {reservation.date} {reservation.time}
                 </p>
               </article>
             ))}

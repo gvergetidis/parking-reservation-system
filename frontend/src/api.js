@@ -96,3 +96,26 @@ export function getAreas() {
 export function getParkingFacilities() {
   return request('/ParkingFacility');
 }
+
+export function createReservation(reservation) {
+  return request('/reservations', {
+    method: 'POST',
+    body: JSON.stringify(reservation),
+  });
+}
+
+export function getVehicles() {
+  return request('/vehicles');
+}
+
+export function createVehicle(vehicle) {
+  return request('/vehicles', {
+    method: 'POST',
+    body: JSON.stringify(vehicle),
+  });
+}
+
+export function getAvailableParkingSpots(parkingFacilityId, startTime, endTime) {
+  const query = new URLSearchParams({ parkingFacilityId, startTime, endTime });
+  return request(`/ParkingFacility/available-spots?${query.toString()}`);
+}

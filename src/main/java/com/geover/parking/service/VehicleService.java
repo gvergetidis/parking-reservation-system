@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.geover.parking.dto.VehicleRequest;
+import com.geover.parking.entity.RegistredUser;
 import com.geover.parking.entity.Vehicle;
 import com.geover.parking.mapper.VehicleMapper;
 import com.geover.parking.repository.RegistredUserRepository;
@@ -33,7 +34,9 @@ public class VehicleService {
         return vehicleRepository.save(vehicle);
     }
 
-    public List<Vehicle> getAllVehicles() {
-        return vehicleRepository.findAll().stream().toList();
+    public List<Vehicle> getAllVehicles(String username) {
+        RegistredUser user = registredUserRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("Registered user not found for username: " + username));
+        return vehicleRepository.findAllByRegistredUser(user);
     }
 }
