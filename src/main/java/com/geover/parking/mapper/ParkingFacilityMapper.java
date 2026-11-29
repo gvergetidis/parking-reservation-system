@@ -20,6 +20,7 @@ public interface ParkingFacilityMapper {
     @Mapping(target = "contactInfo.email", source = "email")
     @Mapping(target = "contactInfo.telephone", source = "telephone")
     @Mapping(target = "area", ignore = true)
+    @Mapping(target = "imageUrl", ignore = true)
     ParkingFacility toEntity(ParkingFacilityRequest request);
 
     @Mapping(target = "email", source = "contactInfo.email")

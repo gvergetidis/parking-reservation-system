@@ -1,13 +1,14 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { divIcon } from "leaflet";
 import { Link } from "react-router-dom";
-import { MapContainer, Marker, Popup, TileLayer, useMapEvents } from "react-leaflet";
+import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet";
 function parkingIcon(parking) {
+  const capacity = Number(parking.capacity ?? parking.parkingSpots?.length ?? parking.spaces ?? 0);
+  const available = Number(parking.spaces ?? 0);
+  const status = available === 0 ? "full" : available / Math.max(capacity, 1) <= 0.25 ? "almost-full" : "many";
   return divIcon({
     className: "parking-pin-container",
-    html: `<span class="parking-pin ${
-      parking.spaces ? "parking-pin--available" : "parking-pin--full"
-    }">${parking.id}</span>`,
+    html: `<span class="parking-pin parking-pin--${status}">${available}</span>`,
     iconSize: [42, 42],
     iconAnchor: [21, 21],
   });
@@ -22,14 +23,35 @@ export function LocationPicker({ position, onPick }) {
   return position ? <Marker position={[Number(position.latitude), Number(position.longitude)]} /> : null;
 }
 
+function FitParkingBounds({ facilities }) {
+  const map = useMap();
+
+  useEffect(() => {
+    const coordinates = facilities
+      .filter((facility) => Number.isFinite(Number(facility.latitude)) && Number.isFinite(Number(facility.longitude)))
+      .map((facility) => [Number(facility.latitude), Number(facility.longitude)]);
+
+    if (coordinates.length === 0) return;
+    if (coordinates.length === 1) {
+      map.setView(coordinates[0], 16, { animate: false });
+      return;
+    }
+
+    map.fitBounds(coordinates, { padding: [60, 60], maxZoom: 16, animate: false });
+  }, [facilities, map]);
+
+  return null;
+}
+
 export function ParkingMap({ facilities, searchParams = "" }) {
   return (
     <MapContainer
       center={[37.9751, 23.7319]}
       zoom={15}
       scrollWheelZoom
-      className="h-[520px] w-full"
+      className="h-full min-h-screen w-full"
     >
+      <FitParkingBounds facilities={facilities} />
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -59,6 +81,7 @@ export function ParkingMap({ facilities, searchParams = "" }) {
 
 export function ParkingCard({ parking }) {
   const isAvailable = parking.spaces > 0;
+  const isAlmostFull = isAvailable && parking.spaces / Math.max(parking.capacity ?? parking.spaces, 1) <= 0.25;
   return (
     <article className="rounded-2xl border border-[#e7e9ee] bg-white p-5 shadow-sm">
       <div className="flex gap-4">
@@ -84,12 +107,10 @@ export function ParkingCard({ parking }) {
           <div className="mt-4 flex items-center justify-between">
             <span
               className={`rounded-full px-2.5 py-1 text-xs font-bold ${
-                isAvailable
-                  ? "bg-green-50 text-green-700"
-                  : "bg-[#eef0f3] text-[#667085]"
+                !isAvailable ? "bg-red-50 text-red-700" : isAlmostFull ? "bg-orange-50 text-orange-700" : "bg-green-50 text-green-700"
               }`}
             >
-              {isAvailable ? `${parking.spaces} spaces available` : "FULL"}
+              {!isAvailable ? "FULL" : isAlmostFull ? `${parking.spaces} spaces available · Almost full` : `${parking.spaces} spaces available`}
             </span>
             <button
               disabled={!isAvailable}

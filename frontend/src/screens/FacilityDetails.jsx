@@ -37,12 +37,14 @@ export function FacilityDetails({ facility, onBack }) {
             <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-[#172033] sm:text-5xl">{facility.name}</h1>
             <p className="mt-3 text-base text-[#667085]">{facility.areaName} · {spaces} spaces available</p>
 
-            <div className="mt-8 aspect-[16/8] rounded-3xl border-2 border-dashed border-[#d8dde6] bg-[#eef0f3] p-6">
+            <div className="mt-8 aspect-[16/8] overflow-hidden rounded-3xl border border-[#d8dde6] bg-[#eef0f3]">
+              {facility.imageUrl ? <img src={facility.imageUrl} alt={`${facility.name} parking facility`} className="h-full w-full object-cover" /> : (
               <div className="flex h-full flex-col items-center justify-center text-center text-[#667085]">
                 <span className="text-4xl">▧</span>
                 <p className="mt-3 font-bold text-[#344054]">Facility photo coming soon</p>
                 <p className="mt-1 text-sm">A photo of this parking facility will appear here.</p>
               </div>
+              )}
             </div>
 
             <div className="mt-8 grid gap-6 sm:grid-cols-2">

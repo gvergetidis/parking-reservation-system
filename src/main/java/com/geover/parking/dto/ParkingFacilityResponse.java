@@ -5,6 +5,7 @@ import java.util.List;
 public class ParkingFacilityResponse {
     private Integer id;
     private String name;
+    private String imageUrl;
     private String telephone;   
     private String email;
     private Integer areaId;
@@ -13,9 +14,10 @@ public class ParkingFacilityResponse {
     private String areaName;
     List<ParkingSpotResponse> parkingSpots;
     
-    public ParkingFacilityResponse(Integer id, String name, String telephone, String email, Integer areaId, String areaName, List<ParkingSpotResponse> parkingSpots, Double latitude, Double longitude) {
+    public ParkingFacilityResponse(Integer id, String name, String imageUrl, String telephone, String email, Integer areaId, String areaName, List<ParkingSpotResponse> parkingSpots, Double latitude, Double longitude) {
         this.id = id;
         this.name = name;
+        this.imageUrl = imageUrl;
         this.telephone = telephone;
         this.email = email;
         this.areaId = areaId;
@@ -33,6 +35,8 @@ public class ParkingFacilityResponse {
     public String getName() {
         return name;
     }
+
+    public String getImageUrl() { return imageUrl; }
 
     public String getTelephone() {
         return telephone;

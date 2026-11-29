@@ -14,6 +14,7 @@ import {
   getAreas,
   getParkingFacilities,
   getCurrentUser,
+  uploadFacilityImage,
 } from "./api";
 import { AdminManagement } from "./screens/AdminManagement";
 import { Dashboard } from "./screens/Dashboard";
@@ -91,6 +92,7 @@ export default function AppRoutes() {
         {isAdmin ? <AdminManagement
           onAddArea={createArea}
           onAddFacility={createParkingFacility}
+          onUploadFacilityImage={uploadFacilityImage}
           onBack={() => navigate("/dashboard")}
           onLogout={logout}
         /> : <Navigate to="/dashboard" replace />}

@@ -22,6 +22,15 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.core.io.Resource;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.MediaType;
+import java.nio.file.Files;
+import java.io.IOException;
+import com.geover.parking.service.FacilityImageService;
 
 
 @RestController
@@ -30,11 +39,26 @@ public class ParkingFacilityController {
     private final ParkingFacilityService parkingFacilityService;
     private final ParkingFacilityMapper parkingFacilityMapper;
     private final ParkingSpotMapper parkingSpotMapper;
+    private final FacilityImageService facilityImageService;
     
-    public ParkingFacilityController(ParkingFacilityService parkingFacilityService, ParkingFacilityMapper parkingFacilityMapper, ParkingSpotMapper parkingSpotMapper) {
+    public ParkingFacilityController(ParkingFacilityService parkingFacilityService, ParkingFacilityMapper parkingFacilityMapper, ParkingSpotMapper parkingSpotMapper, FacilityImageService facilityImageService) {
         this.parkingFacilityService = parkingFacilityService;
         this.parkingFacilityMapper = parkingFacilityMapper;
         this.parkingSpotMapper = parkingSpotMapper;
+        this.facilityImageService = facilityImageService;
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/{facilityId}/image")
+    public ParkingFacilityResponse uploadImage(@PathVariable Integer facilityId, @RequestParam("image") MultipartFile image) throws IOException {
+        return parkingFacilityMapper.toResponse(facilityImageService.saveImage(facilityId, image));
+    }
+
+    @GetMapping("/images/{filename:.+}")
+    public ResponseEntity<Resource> getImage(@PathVariable String filename) throws IOException {
+        Resource image = facilityImageService.load(filename);
+        String contentType = Files.probeContentType(image.getFile().toPath());
+        return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType == null ? MediaType.APPLICATION_OCTET_STREAM_VALUE : contentType)).body(image);
     }
     
     @PreAuthorize("hasRole('ADMIN')")

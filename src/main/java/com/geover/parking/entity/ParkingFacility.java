@@ -33,6 +33,9 @@ public class ParkingFacility {
     @Column(nullable = false)
     private String name; 
 
+    @Column(name = "image_url")
+    private String imageUrl;
+
     @NotNull
     @Column(nullable = false)
     private Double latitude;

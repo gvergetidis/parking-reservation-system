@@ -89,6 +89,20 @@ export function createParkingFacility(facility) {
   });
 }
 
+export async function uploadFacilityImage(facilityId, image) {
+  const token = localStorage.getItem('token');
+  const formData = new FormData();
+  formData.append('image', image);
+  const response = await fetch(`/ParkingFacility/${facilityId}/image`, {
+    method: 'POST',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: formData,
+  });
+  const body = await response.json();
+  if (!response.ok) throw new Error(body?.message || 'Image upload failed.');
+  return body;
+}
+
 export function getAreas() {
   return request('/areas');
 }

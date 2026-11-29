@@ -215,7 +215,7 @@ export function AdminPage({ areas, onAddArea, onAddFacility, onBack, onLogout })
   );
 }
 
-export function AdminManagement({ onAddArea, onAddFacility, onBack, onLogout }) {
+export function AdminManagement({ onAddArea, onAddFacility, onUploadFacilityImage, onBack, onLogout }) {
   const [areas, setAreas] = useState([]);
   const [facilities, setFacilities] = useState([]);
 
@@ -231,7 +231,7 @@ export function AdminManagement({ onAddArea, onAddFacility, onBack, onLogout }) 
   
   const [modal, setModal] = useState(null);
   const [areaName, setAreaName] = useState("");
-  const [facility, setFacility] = useState({ name: "", telephone: "", email: "", latitude: "", longitude: "", areaId: "", rows: "", columns: "" });
+  const [facility, setFacility] = useState({ name: "", telephone: "", email: "", latitude: "", longitude: "", areaId: "", rows: "", columns: "", image: null });
   const generateParkingSpots = (rows, columns) => {
     const parkingSpots = [];
     for (let row = 0; row < rows; row += 1) {
@@ -257,8 +257,9 @@ export function AdminManagement({ onAddArea, onAddFacility, onBack, onLogout }) 
         areaId: Number(facility.areaId),
         parkingSpots: generateParkingSpots(rows, columns),
       });
+      if (facility.image) await onUploadFacilityImage(saved.id, facility.image);
       setFacilities(current => [...current, saved]);
-      setFacility({ name: "", telephone: "", email: "", latitude: "", longitude: "", areaId: "", rows: "", columns: "" });
+      setFacility({ name: "", telephone: "", email: "", latitude: "", longitude: "", areaId: "", rows: "", columns: "", image: null });
     }
     setModal(null);
   };
@@ -447,6 +448,11 @@ export function AdminManagement({ onAddArea, onAddFacility, onBack, onLogout }) 
                   placeholder="Email"
                   required
                 />
+                <label className="block">
+                  <span className="mb-2 block text-sm font-semibold">Facility image</span>
+                  <input className={inputClassName} type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setFacility({ ...facility, image: e.target.files?.[0] || null })} />
+                  <span className="mt-1 block text-xs text-[#667085]">JPG, PNG, or WebP, maximum 5 MB.</span>
+                </label>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="block">
                     <span className="mb-2 block text-sm font-semibold">Rows</span>

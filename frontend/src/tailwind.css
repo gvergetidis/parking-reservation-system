@@ -33,10 +33,14 @@
   box-shadow: 0 4px 10px rgb(23 32 51 / 30%);
 }
 
-.parking-pin--available {
-  background: #f27d4b;
+.parking-pin--many {
+  background: #16a34a;
+}
+
+.parking-pin--almost-full {
+  background: #f97316;
 }
 
 .parking-pin--full {
-  background: #667085;
+  background: #dc2626;
 }
