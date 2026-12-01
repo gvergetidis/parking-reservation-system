@@ -20,5 +20,8 @@ public interface ReservationMapper {
     @Mapping(target = "totalPrice", ignore = true)
     Reservation toEntity(ReservationRequest request);
 
+    @Mapping(target = "facilityName", source = "parkingSpot.parkingFacility.name")
+    @Mapping(target = "facilityImageUrl", source = "parkingSpot.parkingFacility.imageUrl")
+    // @Mapping(target = "reservationStatus", source = "reservationStatus")
     ReservationResponse toResponse(Reservation reservation);
 }

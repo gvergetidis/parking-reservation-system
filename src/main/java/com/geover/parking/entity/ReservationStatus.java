@@ -1,6 +1,6 @@
 package com.geover.parking.entity;
 
-enum ReservationStatus {
+public enum ReservationStatus {
     Pending_Payment,
     Confirmed,
     Cancelled,

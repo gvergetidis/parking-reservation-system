@@ -118,6 +118,10 @@ export function createReservation(reservation) {
   });
 }
 
+export function getReservations() {
+  return request('/reservations');
+}
+
 export function getVehicles() {
   return request('/vehicles');
 }

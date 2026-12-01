@@ -24,6 +24,8 @@ import { Register } from "./screens/Register";
 import { FacilityDetails } from "./screens/FacilityDetails";
 import { Reservation } from "./screens/Reservation";
 import { Vehicles } from "./screens/Vehicles";
+import { Reservations } from "./screens/Reservations";
+import { Profile } from "./screens/Profile";
 
 function RequireAuth({ authenticated, children }) {
   return authenticated ? children : <Navigate to="/login" replace />;
@@ -48,6 +50,7 @@ export default function AppRoutes() {
   const [areas, setAreas] = useState([]);
   const [facilities, setFacilities] = useState([]);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [user, setUser] = useState(null);
 
   useEffect(() => {
     if (["/login", "/register"].includes(location.pathname)) return;
@@ -62,6 +65,7 @@ export default function AppRoutes() {
   const logout = () => {
     setAuthenticated(false);
     setIsAdmin(false);
+    setUser(null);
     navigate("/login");
   };
 
@@ -69,6 +73,7 @@ export default function AppRoutes() {
     <Routes>
       <Route path="/login" element={<Login onRegister={() => navigate("/register")} onLogin={async () => {
         const user = await getCurrentUser();
+        setUser(user);
         setIsAdmin(user.role === "ADMIN");
         setAuthenticated(true);
         navigate("/dashboard", { replace: true });
@@ -81,8 +86,13 @@ export default function AppRoutes() {
         isAdmin={isAdmin}
         onAdmin={() => isAdmin && navigate("/admin")}
         onVehicles={() => navigate("/vehicles")}
+        onReservations={() => navigate("/reservations")}
+        onProfile={() => navigate("/profile")}
+        user={user}
       /></RequireAuth>} />
+      <Route path="/profile" element={<RequireAuth authenticated={authenticated}><Profile user={user} onLogout={logout} /></RequireAuth>} />
       <Route path="/vehicles" element={<RequireAuth authenticated={authenticated}><Vehicles onLogout={logout} /></RequireAuth>} />
+      <Route path="/reservations" element={<RequireAuth authenticated={authenticated}><Reservations onBack={() => navigate("/dashboard")} onLogout={logout} /></RequireAuth>} />
       <Route path="/results" element={<RequireAuth authenticated={authenticated}><ResultsRoute
         areas={areas} facilities={facilities} onBack={() => navigate("/dashboard")}
       /></RequireAuth>} />

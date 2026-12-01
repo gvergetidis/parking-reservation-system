@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Logo, inputClassName, recentReservations, similarAreas } from "../components/shared";
-export function Dashboard({ areas, onLogout, onSearchParking, onAdmin, onVehicles, isAdmin }) {
+export function Dashboard({ areas, user, onLogout, onSearchParking, onAdmin, onVehicles, onReservations, onProfile, isAdmin }) {
   const [areaQuery, setAreaQuery] = useState("");
   const [selectedArea, setSelectedArea] = useState(null);
   const suggestions = similarAreas(areaQuery, areas);
@@ -11,12 +11,22 @@ export function Dashboard({ areas, onLogout, onSearchParking, onAdmin, onVehicle
           <Logo />
           <div className="flex items-center gap-3">
             <button onClick={onVehicles} className="rounded-xl px-3 py-2 text-sm font-bold text-[#667085] hover:text-[#e46738]">My vehicles</button>
+            <button onClick={onReservations} className="rounded-xl px-3 py-2 text-sm font-bold text-[#667085] hover:text-[#e46738]">My reservations</button>
             {isAdmin && <button
               onClick={onAdmin}
               className="rounded-xl bg-[#fff1eb] px-4 py-2 text-sm font-bold text-[#c6532b]"
             >
               Admin
             </button>}
+            <button
+              type="button"
+              onClick={onProfile}
+              aria-label="Open profile"
+              title="Profile"
+              className="grid h-10 w-10 place-items-center rounded-full bg-[#f8a078] text-sm font-bold text-[#172033] ring-4 ring-[#fff1eb] transition hover:bg-[#f27d4b]"
+            >
+              {user?.fname?.[0] || user?.username?.[0] || "U"}
+            </button>
             <button
               onClick={onLogout}
               className="rounded-xl border border-[#d8dde6] px-4 py-2 text-sm font-bold text-[#344054]"
