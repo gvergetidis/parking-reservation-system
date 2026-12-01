@@ -6,11 +6,13 @@ function parkingIcon(parking) {
   const capacity = Number(parking.capacity ?? parking.parkingSpots?.length ?? parking.spaces ?? 0);
   const available = Number(parking.spaces ?? 0);
   const status = available === 0 ? "full" : available / Math.max(capacity, 1) <= 0.25 ? "almost-full" : "many";
+  const hourlyRate = Number(parking.hourlyRate);
+  const rateLabel = Number.isFinite(hourlyRate) ? `€${hourlyRate.toFixed(2)}` : "—";
   return divIcon({
     className: "parking-pin-container",
-    html: `<span class="parking-pin parking-pin--${status}">${available}</span>`,
-    iconSize: [42, 42],
-    iconAnchor: [21, 21],
+    html: `<span class="parking-pin parking-pin--${status}"><span class="parking-pin__rate">${rateLabel}</span></span>`,
+    iconSize: [58, 68],
+    iconAnchor: [29, 62],
   });
 }
 
@@ -67,7 +69,8 @@ export function ParkingMap({ facilities, searchParams = "" }) {
             <br />
             {parking.areaName}
             <br />
-            {parking.spaces ? `${parking.spaces} spaces available` : "Full"}
+            {parking.spaces ? `${parking.spaces} spaces available` : "No spaces available"}
+            {parking.hourlyRate != null && <><br />€{Number(parking.hourlyRate).toFixed(2)} per hour</>}
             <br />
             <Link className="font-bold text-[#e46738]" to={`/facilities/${parking.id}${searchParams}`}>
               View facility details →
@@ -84,15 +87,8 @@ export function ParkingCard({ parking }) {
   const isAlmostFull = isAvailable && parking.spaces / Math.max(parking.capacity ?? parking.spaces, 1) <= 0.25;
   return (
     <article className="rounded-2xl border border-[#e7e9ee] bg-white p-5 shadow-sm">
-      <div className="flex gap-4">
-        <span
-          className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-bold text-white ${
-            isAvailable ? "bg-[#f27d4b]" : "bg-[#667085]"
-          }`}
-        >
-          {parking.id}
-        </span>
-        <div className="min-w-0 flex-1">
+      {parking.imageUrl ? <img src={parking.imageUrl} alt={`${parking.name} parking facility`} className="mb-4 h-36 w-full rounded-xl object-cover" /> : null}
+      <div className="min-w-0">
           <div className="flex justify-between gap-2">
             <div>
               <h3 className="font-display font-bold text-[#172033]">
@@ -123,7 +119,6 @@ export function ParkingCard({ parking }) {
             </Link>
           </div>
         </div>
-      </div>
     </article>
   );
 }
