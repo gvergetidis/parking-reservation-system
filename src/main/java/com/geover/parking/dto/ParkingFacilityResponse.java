@@ -11,10 +11,11 @@ public class ParkingFacilityResponse {
     private Integer areaId;
     private Double latitude;
     private Double longitude;
+    private Double hourlyRate;
     private String areaName;
     List<ParkingSpotResponse> parkingSpots;
     
-    public ParkingFacilityResponse(Integer id, String name, String imageUrl, String telephone, String email, Integer areaId, String areaName, List<ParkingSpotResponse> parkingSpots, Double latitude, Double longitude) {
+    public ParkingFacilityResponse(Integer id, String name, String imageUrl, String telephone, String email, Integer areaId, String areaName, List<ParkingSpotResponse> parkingSpots, Double latitude, Double longitude, Double hourlyRate) {
         this.id = id;
         this.name = name;
         this.imageUrl = imageUrl;
@@ -25,6 +26,7 @@ public class ParkingFacilityResponse {
         this.parkingSpots = parkingSpots;
         this.latitude = latitude;
         this.longitude = longitude;
+        this.hourlyRate = hourlyRate;
     }
 
     // Getters
@@ -57,6 +59,7 @@ public class ParkingFacilityResponse {
     public Double getLongitude() {
         return longitude;
     }
+    public Double getHourlyRate() { return hourlyRate; }
   
 
 

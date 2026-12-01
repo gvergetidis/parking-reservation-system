@@ -6,6 +6,7 @@ public class ReservationResponse {
     private Integer id;
     private LocalDateTime startDateTime;
     private LocalDateTime endDateTime;
+    private Double totalPrice;
     // private VehicleResponse vehicle;
     // private ParkingSpotResponse parkingSpot;
     // private PaymentResponse payment;
@@ -26,4 +27,7 @@ public class ReservationResponse {
     public void setEndDateTime(LocalDateTime endDateTime) {
         this.endDateTime = endDateTime;
     }
+
+    public Double getTotalPrice() { return totalPrice; }
+    public void setTotalPrice(Double totalPrice) { this.totalPrice = totalPrice; }
 }

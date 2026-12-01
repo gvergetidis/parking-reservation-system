@@ -56,6 +56,7 @@ public class ReservationService {
         if (parkingSpotRepository.isParkingSpotReserved(reservation.getParkingSpot().getId(), reservation.getStartDateTime(), reservation.getEndDateTime())) {
             throw new RuntimeException("Selected parking spot is already reserved for the selected time range");
         }
+        reservation.calculateTotalPrice();
         return reservationRepository.save(reservation);
     }
 }

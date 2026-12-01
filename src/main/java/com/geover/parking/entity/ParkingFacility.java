@@ -17,6 +17,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -43,6 +44,10 @@ public class ParkingFacility {
     @NotNull
     @Column(nullable = false)
     private Double longitude;
+
+    @Positive
+    @Column(name = "hourly_rate", nullable = false)
+    private Double hourlyRate;
 
     @Embedded
     private ContactInfo contactInfo;

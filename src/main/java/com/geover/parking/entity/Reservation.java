@@ -31,6 +31,9 @@ public class Reservation {
     @Column(nullable = false)
     private LocalDateTime endDateTime;
 
+    @Column(name = "total_price", nullable = false)
+    private Double totalPrice;
+
     @NotNull
     @Column(nullable = false)
     private ReservationStatus reservationStatus = ReservationStatus.Pending_Payment;
@@ -61,6 +64,12 @@ public class Reservation {
         this.registredUser = registredUser;
         this.parkingSpot = parkingSpot;
         this.reservationStatus = ReservationStatus.Pending_Payment;
+    }
+
+    public void calculateTotalPrice() {
+        long minutes = java.time.Duration.between(startDateTime, endDateTime).toMinutes();
+        double hourlyRate = parkingSpot.getParkingFacility().getHourlyRate();
+        this.totalPrice = Math.ceil(minutes / 60.0) * hourlyRate;
     }
     
 

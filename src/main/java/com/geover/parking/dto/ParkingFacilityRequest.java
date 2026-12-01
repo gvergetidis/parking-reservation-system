@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.Positive;
 
 public class ParkingFacilityRequest {
     @NotBlank
@@ -28,6 +29,10 @@ public class ParkingFacilityRequest {
     @DecimalMin("-180.0")
     @DecimalMax("180.0")
     private Double longitude;
+
+    @NotNull
+    @Positive
+    private Double hourlyRate;
 
     @NotNull
     private Integer areaId;
@@ -82,6 +87,9 @@ public class ParkingFacilityRequest {
     public void setLongitude(Double longitude) {
         this.longitude = longitude;
     }
+
+    public Double getHourlyRate() { return hourlyRate; }
+    public void setHourlyRate(Double hourlyRate) { this.hourlyRate = hourlyRate; }
     
     // public String getLocation() {
     //     return location;

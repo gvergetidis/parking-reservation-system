@@ -17,6 +17,7 @@ public interface ReservationMapper {
     @Mapping(target = "parkingSpot", ignore = true)
     @Mapping(target = "reservationStatus", ignore = true)
     @Mapping(target = "payment", ignore = true)
+    @Mapping(target = "totalPrice", ignore = true)
     Reservation toEntity(ReservationRequest request);
 
     ReservationResponse toResponse(Reservation reservation);

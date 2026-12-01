@@ -231,7 +231,7 @@ export function AdminManagement({ onAddArea, onAddFacility, onUploadFacilityImag
   
   const [modal, setModal] = useState(null);
   const [areaName, setAreaName] = useState("");
-  const [facility, setFacility] = useState({ name: "", telephone: "", email: "", latitude: "", longitude: "", areaId: "", rows: "", columns: "", image: null });
+  const [facility, setFacility] = useState({ name: "", telephone: "", email: "", latitude: "", longitude: "", hourlyRate: "", areaId: "", rows: "", columns: "", image: null });
   const generateParkingSpots = (rows, columns) => {
     const parkingSpots = [];
     for (let row = 0; row < rows; row += 1) {
@@ -259,7 +259,7 @@ export function AdminManagement({ onAddArea, onAddFacility, onUploadFacilityImag
       });
       if (facility.image) await onUploadFacilityImage(saved.id, facility.image);
       setFacilities(current => [...current, saved]);
-      setFacility({ name: "", telephone: "", email: "", latitude: "", longitude: "", areaId: "", rows: "", columns: "", image: null });
+      setFacility({ name: "", telephone: "", email: "", latitude: "", longitude: "", hourlyRate: "", areaId: "", rows: "", columns: "", image: null });
     }
     setModal(null);
   };
@@ -448,6 +448,10 @@ export function AdminManagement({ onAddArea, onAddFacility, onUploadFacilityImag
                   placeholder="Email"
                   required
                 />
+                <label className="block">
+                  <span className="mb-2 block text-sm font-semibold">Hourly price (€)</span>
+                  <input className={inputClassName} type="number" min="0.01" step="0.01" value={facility.hourlyRate} onChange={(e) => setFacility({ ...facility, hourlyRate: e.target.value })} placeholder="e.g. 2.00" required />
+                </label>
                 <label className="block">
                   <span className="mb-2 block text-sm font-semibold">Facility image</span>
                   <input className={inputClassName} type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setFacility({ ...facility, image: e.target.files?.[0] || null })} />
