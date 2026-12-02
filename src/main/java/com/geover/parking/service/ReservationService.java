@@ -2,7 +2,9 @@ package com.geover.parking.service;
 
 import com.geover.parking.ParkingApplication;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
@@ -10,11 +12,19 @@ import org.springframework.stereotype.Service;
 import com.geover.parking.dto.ReservationRequest;
 import com.geover.parking.entity.RegistredUser;
 import com.geover.parking.entity.Reservation;
+import com.geover.parking.entity.ReservationStatus;
 import com.geover.parking.mapper.ReservationMapper;
 import com.geover.parking.repository.ParkingSpotRepository;
 import com.geover.parking.repository.RegistredUserRepository;
 import com.geover.parking.repository.ReservationRepository;
 import com.geover.parking.repository.VehicleRepository;
+import com.stripe.exception.StripeException;
+import com.stripe.model.Customer;
+import com.stripe.model.checkout.Session;
+import com.stripe.param.CustomerCreateParams;
+import com.stripe.param.checkout.SessionCreateParams;
+
+import jakarta.transaction.Transactional;
 
 @Service 
 public class ReservationService {
@@ -24,13 +34,15 @@ public class ReservationService {
     private final RegistredUserRepository registredUserRepository;
     private final ParkingSpotRepository parkingSpotRepository;
     private final ReservationMapper reservationMapper;
+    private final String frontendUrl;
 
-    public ReservationService(ReservationRepository reservationRepository, VehicleRepository vehicleRepository, ParkingSpotRepository parkingSpotRepository, ReservationMapper reservationMapper, RegistredUserRepository registredUserRepository) {
+    public ReservationService(ReservationRepository reservationRepository, VehicleRepository vehicleRepository, ParkingSpotRepository parkingSpotRepository, ReservationMapper reservationMapper, RegistredUserRepository registredUserRepository, String frontendUrl) {
         this.reservationRepository = reservationRepository;
         this.vehicleRepository = vehicleRepository;
         this.parkingSpotRepository = parkingSpotRepository;
         this.reservationMapper = reservationMapper;
         this.registredUserRepository = registredUserRepository;
+        this.frontendUrl = frontendUrl;
 
     }
 
@@ -58,5 +70,113 @@ public class ReservationService {
         }
         reservation.calculateTotalPrice();
         return reservationRepository.save(reservation);
+    }
+
+    @Transactional()
+    public String initiateReservationPayment(Integer reservationId) {
+        Reservation reservation = reservationRepository.findById(reservationId).orElseThrow(() -> new RuntimeException("Reservation Not Found With Id: " + reservationId));
+        
+        RegistredUser user = getCurrentUser(); // Assume this retrieves the authenticated user
+
+        if (!user.equals(reservation.getRegistredUser())) {
+            //throw new UnAuthorisedException("Reservation Does Not Belong To This User With Id: " + user.getId());
+            throw new Exception("Reservation Does Not Belong To This User With Id: " + user.getId());
+
+        }
+
+        // if (hasReservationExpired(reservation.getCreatedAt())) {
+        //     inventoryRepository.expireReservation(reservation.getParkingSpot().getId(),
+        //             reservation.getStartDateTime(),
+        //             reservation.getEndDateTime(),
+        //             reservation.getNumberOfHours());
+        //     reservation.setReservationStatus(ReservationStatus.EXPIRED);
+        //     reservationRepository.save(reservation);
+        //     throw new ReservationExpiredException("Reservation Has Been Already Expired");
+        // }
+
+        String sessionUrl = getCheckoutSession(reservation, frontendUrl + "/payment/success", frontendUrl + "/payment/failure");
+        reservation.setReservationStatus(ReservationStatus.PAYMENT_PENDING);
+        reservationRepository.save(reservation);
+
+        return sessionUrl;
+    }
+
+    public String getCheckoutSession(Reservation reservation, String successUrl, String failureUrl) {
+        // log.info("Creating session for reservation with Id: {}", reservation.getId());
+        RegistredUser user = getCurrentUser();
+
+        try {
+            CustomerCreateParams customerParams = CustomerCreateParams.builder()
+                    .setName(user.getName())
+                    .setEmail(user.getEmail())
+                    .build();
+            Customer customer = Customer.create(customerParams);
+
+            SessionCreateParams sessionParams = SessionCreateParams.builder()
+                    .setMode(SessionCreateParams.Mode.PAYMENT)
+                    .setBillingAddressCollection(SessionCreateParams.BillingAddressCollection.REQUIRED)
+                    .setCustomer(customer.getId())
+                    .setSuccessUrl(successUrl)
+                    .setCancelUrl(failureUrl)
+                    .addLineItem(
+                            SessionCreateParams.LineItem.builder()
+                                    .setQuantity(Long.valueOf(1)) //Long.valueOf(reservation.getNumberOfHours())
+                                    .setPriceData(
+                                            SessionCreateParams.LineItem.PriceData.builder()
+                                                    .setCurrency("eur")
+                                                    // .setUnitAmount(reservation.getAmount().multiply(BigDecimal.valueOf(100)).longValue())
+                                                    .setUnitAmount(Long.valueOf((long) (reservation.getTotalPrice() * 100))) // Convert to cents
+                                                    .setProductData(
+                                                            SessionCreateParams.LineItem.PriceData.ProductData.builder()
+                                                                    .setName(reservation.getParkingSpot().getName() + " : " + reservation.getParkingSpot().getType())
+                                                                    .setDescription("Reservation ID: " + reservation.getId())
+                                                                    .build()
+                                                    )
+                                                    .build()
+                                    )
+                                    .build()
+                    )
+                    .build();
+
+            Session session = Session.create(sessionParams);
+            reservation.setPaymentSessionId(session.getId());
+            reservationRepository.save(reservation);
+
+            // log.info("Session created successfully for reservation with Id: {}", reservation.getId());
+            return session.getUrl();
+        } catch (StripeException e) {
+            throw new RuntimeException("Failed to create Stripe session", e);
+        }
+    }
+    
+    @Transactional
+    public void capturePayment(Event event) {
+        if ("checkout.session.completed".equals(event.getType())) {
+            Session session = (Session) event.getDataObjectDeserializer().getObject().orElse(null);
+            if (session == null) return;
+
+            String sessionId = session.getId();
+            Booking booking = bookingRepository.findByPaymentSessionId(sessionId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Booking not found for session Id: " + sessionId));
+
+            booking.setBookingStatus(BookingStatus.CONFIRMED);
+            bookingRepository.save(booking);
+
+            List<Inventory> lockReservedInventory = inventoryRepository.findAndLockReservedInventory(
+                    booking.getRoom().getId(),
+                    booking.getCheckInDate(),
+                    booking.getCheckOutDate(),
+                    booking.getNumberOfRooms());
+
+            inventoryRepository.confirmBooking(
+                    booking.getRoom().getId(),
+                    booking.getCheckInDate(),
+                    booking.getCheckOutDate(),
+                    booking.getNumberOfRooms());
+
+            log.info("Successfully confirmed the booking for Booking Id: {}", booking.getId());
+        } else {
+            log.warn("Unhandled event type: {}", event.getType());
+        }
     }
 }

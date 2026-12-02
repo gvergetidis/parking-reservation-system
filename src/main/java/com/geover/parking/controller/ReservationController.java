@@ -11,9 +11,12 @@ import com.geover.parking.service.ReservationService;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -43,6 +46,12 @@ public class ReservationController {
         return reservations.stream()
                 .map(reservationMapper::toResponse)
                 .toList();
+    }
+
+    @PostMapping("/{reservationId}/payments")
+    public ResponseEntity<ReservationPaymentInitResponseDto> initiateReservationPayment(@PathVariable Long reservationId) {
+        ReservationPaymentInitResponseDto response = new ReservationPaymentInitResponseDto(reservationService.initiateReservationPayment(reservationId));
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
     
 }
