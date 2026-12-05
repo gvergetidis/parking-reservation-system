@@ -63,6 +63,7 @@ public class WebSecurityConfig {
                 .requestMatchers("/", "/index.html", "/app.js", "/style.css", "/assets/**", "/favicon.ico").permitAll()
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/ParkingFacility/images/**").permitAll()
+                .requestMatchers("/webhook/payment").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated());
 

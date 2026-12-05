@@ -123,4 +123,35 @@ export function ParkingCard({ parking }) {
   );
 }
 
+export function PaymentSuccess() {
+  return (
+    <main>
+      <h1>Payment submitted</h1>
+      <p>
+        Your payment was submitted. Your reservation will be confirmed after
+        Stripe notifies the server.
+      </p>
+
+      <Link to="/reservations">
+        View my reservations
+      </Link>
+    </main>
+  );
+}
+
+
+
+export function PaymentFailure() {
+  return (
+    <main>
+      <h1>Payment was not completed</h1>
+      <p>You can return to your reservations and try again.</p>
+
+      <Link to="/reservations">
+        Back to reservations
+      </Link>
+    </main>
+  );
+}
+
 

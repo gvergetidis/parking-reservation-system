@@ -137,3 +137,9 @@ export function getAvailableParkingSpots(parkingFacilityId, startTime, endTime) 
   const query = new URLSearchParams({ parkingFacilityId, startTime, endTime });
   return request(`/ParkingFacility/available-spots?${query.toString()}`);
 }
+
+export function startReservationPayment(reservationId) {
+  return request(`/reservations/${reservationId}/payments`, {
+    method: 'POST',
+  });
+}

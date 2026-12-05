@@ -34,6 +34,8 @@ public class Reservation {
     @Column(name = "total_price", nullable = false)
     private Double totalPrice;
 
+    private String paymentSessionId;
+
     @NotNull
     @Column(nullable = false)
     private ReservationStatus reservationStatus = ReservationStatus.Pending_Payment;

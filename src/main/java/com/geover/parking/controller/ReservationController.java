@@ -3,6 +3,7 @@ package com.geover.parking.controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.geover.parking.dto.ReservationPaymentInitResponseDto;
 import com.geover.parking.dto.ReservationRequest;
 import com.geover.parking.dto.ReservationResponse;
 import com.geover.parking.entity.Reservation;
@@ -49,8 +50,8 @@ public class ReservationController {
     }
 
     @PostMapping("/{reservationId}/payments")
-    public ResponseEntity<ReservationPaymentInitResponseDto> initiateReservationPayment(@PathVariable Long reservationId) {
-        ReservationPaymentInitResponseDto response = new ReservationPaymentInitResponseDto(reservationService.initiateReservationPayment(reservationId));
+    public ResponseEntity<ReservationPaymentInitResponseDto> initiateReservationPayment(@PathVariable Integer reservationId, Authentication authentication) throws Exception {
+        ReservationPaymentInitResponseDto response = new ReservationPaymentInitResponseDto(reservationService.initiateReservationPayment(reservationId, authentication));
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
     

@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
@@ -20,12 +21,14 @@ import com.geover.parking.repository.ReservationRepository;
 import com.geover.parking.repository.VehicleRepository;
 import com.stripe.exception.StripeException;
 import com.stripe.model.Customer;
+import com.stripe.model.Event;
 import com.stripe.model.checkout.Session;
 import com.stripe.param.CustomerCreateParams;
 import com.stripe.param.checkout.SessionCreateParams;
 
 import jakarta.transaction.Transactional;
-
+import lombok.extern.slf4j.Slf4j;
+@Slf4j
 @Service 
 public class ReservationService {
 
@@ -36,14 +39,13 @@ public class ReservationService {
     private final ReservationMapper reservationMapper;
     private final String frontendUrl;
 
-    public ReservationService(ReservationRepository reservationRepository, VehicleRepository vehicleRepository, ParkingSpotRepository parkingSpotRepository, ReservationMapper reservationMapper, RegistredUserRepository registredUserRepository, String frontendUrl) {
+    public ReservationService(ReservationRepository reservationRepository, VehicleRepository vehicleRepository, ParkingSpotRepository parkingSpotRepository, ReservationMapper reservationMapper, RegistredUserRepository registredUserRepository, @Value("${frontend.url}") String frontendUrl) {
         this.reservationRepository = reservationRepository;
         this.vehicleRepository = vehicleRepository;
         this.parkingSpotRepository = parkingSpotRepository;
         this.reservationMapper = reservationMapper;
         this.registredUserRepository = registredUserRepository;
         this.frontendUrl = frontendUrl;
-
     }
 
     public List<Reservation> getAllReservations(String username) {
@@ -72,11 +74,12 @@ public class ReservationService {
         return reservationRepository.save(reservation);
     }
 
-    @Transactional()
-    public String initiateReservationPayment(Integer reservationId) {
+    @Transactional
+    public String initiateReservationPayment(Integer reservationId, Authentication authentication) throws Exception {
         Reservation reservation = reservationRepository.findById(reservationId).orElseThrow(() -> new RuntimeException("Reservation Not Found With Id: " + reservationId));
         
-        RegistredUser user = getCurrentUser(); // Assume this retrieves the authenticated user
+
+        RegistredUser user = registredUserRepository.findByUsername(authentication.getName()).orElseThrow(() -> new RuntimeException("Registered user not found"));
 
         if (!user.equals(reservation.getRegistredUser())) {
             //throw new UnAuthorisedException("Reservation Does Not Belong To This User With Id: " + user.getId());
@@ -94,20 +97,21 @@ public class ReservationService {
         //     throw new ReservationExpiredException("Reservation Has Been Already Expired");
         // }
 
-        String sessionUrl = getCheckoutSession(reservation, frontendUrl + "/payment/success", frontendUrl + "/payment/failure");
-        reservation.setReservationStatus(ReservationStatus.PAYMENT_PENDING);
+        String sessionUrl = getCheckoutSession(reservation, frontendUrl + "/payment/success", frontendUrl + "/payment/failure", authentication);
+        reservation.setReservationStatus(ReservationStatus.Pending_Payment);
         reservationRepository.save(reservation);
 
         return sessionUrl;
     }
 
-    public String getCheckoutSession(Reservation reservation, String successUrl, String failureUrl) {
+    public String getCheckoutSession(Reservation reservation, String successUrl, String failureUrl, Authentication authentication) throws Exception {
         // log.info("Creating session for reservation with Id: {}", reservation.getId());
-        RegistredUser user = getCurrentUser();
+        
+        RegistredUser user = registredUserRepository.findByUsername(authentication.getName()).orElseThrow(() -> new RuntimeException("Registered user not found"));
 
         try {
             CustomerCreateParams customerParams = CustomerCreateParams.builder()
-                    .setName(user.getName())
+                    .setName(user.getFname())
                     .setEmail(user.getEmail())
                     .build();
             Customer customer = Customer.create(customerParams);
@@ -128,7 +132,7 @@ public class ReservationService {
                                                     .setUnitAmount(Long.valueOf((long) (reservation.getTotalPrice() * 100))) // Convert to cents
                                                     .setProductData(
                                                             SessionCreateParams.LineItem.PriceData.ProductData.builder()
-                                                                    .setName(reservation.getParkingSpot().getName() + " : " + reservation.getParkingSpot().getType())
+                                                                    .setName(reservation.getParkingSpot().getName())
                                                                     .setDescription("Reservation ID: " + reservation.getId())
                                                                     .build()
                                                     )
@@ -152,29 +156,36 @@ public class ReservationService {
     @Transactional
     public void capturePayment(Event event) {
         if ("checkout.session.completed".equals(event.getType())) {
+
+            // Session session;
+            // try {
+            //     session = (Session) event.getDataObjectDeserializer().deserializeUnsafe();
+            // } catch (Exception e) {
+            //     log.error("Failed to deserialize checkout session from event: {}", event.getId(), e);
+            //     return;
+            // }
             Session session = (Session) event.getDataObjectDeserializer().getObject().orElse(null);
             if (session == null) return;
 
             String sessionId = session.getId();
-            Booking booking = bookingRepository.findByPaymentSessionId(sessionId)
-                    .orElseThrow(() -> new ResourceNotFoundException("Booking not found for session Id: " + sessionId));
+            Reservation reservation = reservationRepository.findByPaymentSessionId(sessionId).orElseThrow(() -> new RuntimeException("Reservation not found for session Id: " + sessionId));
 
-            booking.setBookingStatus(BookingStatus.CONFIRMED);
-            bookingRepository.save(booking);
+            reservation.setReservationStatus(ReservationStatus.Confirmed);
+            reservationRepository.save(reservation);
 
-            List<Inventory> lockReservedInventory = inventoryRepository.findAndLockReservedInventory(
-                    booking.getRoom().getId(),
-                    booking.getCheckInDate(),
-                    booking.getCheckOutDate(),
-                    booking.getNumberOfRooms());
+            // List<Inventory> lockReservedInventory = inventoryRepository.findAndLockReservedInventory(
+            //         booking.getRoom().getId(),
+            //         booking.getCheckInDate(),
+            //         booking.getCheckOutDate(),
+            //         booking.getNumberOfRooms());
 
-            inventoryRepository.confirmBooking(
-                    booking.getRoom().getId(),
-                    booking.getCheckInDate(),
-                    booking.getCheckOutDate(),
-                    booking.getNumberOfRooms());
+            // inventoryRepository.confirmBooking(
+            //         booking.getRoom().getId(),
+            //         booking.getCheckInDate(),
+            //         booking.getCheckOutDate(),
+            //         booking.getNumberOfRooms());
 
-            log.info("Successfully confirmed the booking for Booking Id: {}", booking.getId());
+            log.info("Successfully confirmed the booking for Booking Id: {}", reservation.getId());
         } else {
             log.warn("Unhandled event type: {}", event.getType());
         }

@@ -12,4 +12,5 @@ import com.geover.parking.entity.Vehicle;
 public interface ReservationRepository extends JpaRepository<Reservation, Integer> {
     List<Reservation> findAllByRegistredUser(RegistredUser user);
     Optional<Reservation> findById(Integer id);
+    Optional<Reservation> findByPaymentSessionId(String paymentSessionId);
 }

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { inputClassName, Logo } from "../components/shared";
-import { createReservation, getAvailableParkingSpots, getVehicles } from "../api";
+import { createReservation, getAvailableParkingSpots, getVehicles, startReservationPayment } from "../api";
 
 export function Reservation({ facility, onBack }) {
   const [params] = useSearchParams();
@@ -39,9 +39,25 @@ export function Reservation({ facility, onBack }) {
     event.preventDefault();
     setStatus("Saving reservation…");
     try {
-      await createReservation({ startDateTime: `${form.date}T${form.from}:00`, endDateTime: `${form.date}T${form.to}:00`, vehicle_id: Number(form.vehicleId), parkingSpot_id: Number(form.parkingSpotId) });
-      setStatus("Reservation created successfully.");
-    } catch (error) { setStatus(error.message); }
+      
+      const reservation = await createReservation({
+        startDateTime: `${form.date}T${form.from}:00`,
+        endDateTime: `${form.date}T${form.to}:00`,
+        vehicle_id: Number(form.vehicleId),
+        parkingSpot_id: Number(form.parkingSpotId),
+      });
+      if (!reservation?.id) throw new Error("The server did not return a reservation ID.");
+      setStatus("Preparing secure payment…");
+      
+      const payment = await startReservationPayment(reservation.id);
+      if (!payment?.sessionUrl) throw new Error("The server did not return a Stripe Checkout URL.");
+
+
+      window.location.assign(payment.sessionUrl);
+    }
+    catch (error) {
+      setStatus(error.message);
+    }
   };
   return <main className="min-h-screen bg-[#f6f7f9]">
     <header className="border-b border-[#e7e9ee] bg-white"><div className="mx-auto flex max-w-3xl items-center justify-between px-6 py-5"><Logo /><button onClick={onBack} className="text-sm font-bold text-[#e46738]">← Back to facility</button></div></header>

@@ -26,8 +26,13 @@ import { Reservation } from "./screens/Reservation";
 import { Vehicles } from "./screens/Vehicles";
 import { Reservations } from "./screens/Reservations";
 import { Profile } from "./screens/Profile";
+import { PaymentSuccess, PaymentFailure} from "./components/Parking";
 
-function RequireAuth({ authenticated, children }) {
+function RequireAuth({ authenticated, authLoading, children }) {
+  if (authLoading) {
+    return <p>Loading...</p>;
+  }
+
   return authenticated ? children : <Navigate to="/login" replace />;
 }
 
@@ -47,10 +52,36 @@ export default function AppRoutes() {
   const navigate = useNavigate();
   const location = useLocation();
   const [authenticated, setAuthenticated] = useState(false);
+  const [authLoading, setAuthLoading] = useState(true);
   const [areas, setAreas] = useState([]);
   const [facilities, setFacilities] = useState([]);
   const [isAdmin, setIsAdmin] = useState(false);
   const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      setAuthLoading(false);
+      return;
+    }
+
+    getCurrentUser()
+      .then((currentUser) => {
+        setUser(currentUser);
+        setIsAdmin(currentUser.role === "ADMIN");
+        setAuthenticated(true);
+      })
+      .catch(() => {
+        localStorage.removeItem("token");
+        setAuthenticated(false);
+        setIsAdmin(false);
+        setUser(null);
+      })
+      .finally(() => {
+        setAuthLoading(false);
+      });
+  }, []);
 
   useEffect(() => {
     if (["/login", "/register"].includes(location.pathname)) return;
@@ -63,6 +94,7 @@ export default function AppRoutes() {
   }, [location.pathname]);
 
   const logout = () => {
+    localStorage.removeItem("token");
     setAuthenticated(false);
     setIsAdmin(false);
     setUser(null);
@@ -79,7 +111,7 @@ export default function AppRoutes() {
         navigate("/dashboard", { replace: true });
       }} />} />
       <Route path="/register" element={<Register onLogin={() => navigate("/login")} />} />
-      <Route path="/dashboard" element={<RequireAuth authenticated={authenticated}><Dashboard
+      <Route path="/dashboard" element={<RequireAuth authenticated={authenticated} authLoading={authLoading}><Dashboard
         areas={areas}
         onLogout={logout}
         onSearchParking={(areaId) => navigate(`/results?areaId=${areaId}`)}
@@ -90,15 +122,15 @@ export default function AppRoutes() {
         onProfile={() => navigate("/profile")}
         user={user}
       /></RequireAuth>} />
-      <Route path="/profile" element={<RequireAuth authenticated={authenticated}><Profile user={user} onLogout={logout} /></RequireAuth>} />
-      <Route path="/vehicles" element={<RequireAuth authenticated={authenticated}><Vehicles onLogout={logout} /></RequireAuth>} />
-      <Route path="/reservations" element={<RequireAuth authenticated={authenticated}><Reservations onBack={() => navigate("/dashboard")} onLogout={logout} /></RequireAuth>} />
-      <Route path="/results" element={<RequireAuth authenticated={authenticated}><ResultsRoute
+      <Route path="/profile" element={<RequireAuth authenticated={authenticated} authLoading={authLoading}><Profile user={user} onLogout={logout} /></RequireAuth>} />
+      <Route path="/vehicles" element={<RequireAuth authenticated={authenticated} authLoading={authLoading}><Vehicles onLogout={logout} /></RequireAuth>} />
+      <Route path="/reservations" element={<RequireAuth authenticated={authenticated} authLoading={authLoading}><Reservations onBack={() => navigate("/dashboard")} onLogout={logout} /></RequireAuth>} />
+      <Route path="/results" element={<RequireAuth authenticated={authenticated} authLoading={authLoading}><ResultsRoute
         areas={areas} facilities={facilities} onBack={() => navigate("/dashboard")}
       /></RequireAuth>} />
-      <Route path="/facilities/:facilityId" element={<RequireAuth authenticated={authenticated}><FacilityRoute facilities={facilities} onBack={() => navigate(-1)} /></RequireAuth>} />
-      <Route path="/reserve/:facilityId" element={<RequireAuth authenticated={authenticated}><ReservationRoute facilities={facilities} onBack={() => navigate(-1)} /></RequireAuth>} />
-      <Route path="/admin" element={<RequireAuth authenticated={authenticated}>
+      <Route path="/facilities/:facilityId" element={<RequireAuth authenticated={authenticated} authLoading={authLoading}><FacilityRoute facilities={facilities} onBack={() => navigate(-1)} /></RequireAuth>} />
+      <Route path="/reserve/:facilityId" element={<RequireAuth authenticated={authenticated} authLoading={authLoading}><ReservationRoute facilities={facilities} onBack={() => navigate(-1)} /></RequireAuth>} />
+      <Route path="/admin" element={<RequireAuth authenticated={authenticated} authLoading={authLoading}>
         {isAdmin ? <AdminManagement
           onAddArea={createArea}
           onAddFacility={createParkingFacility}
@@ -107,6 +139,8 @@ export default function AppRoutes() {
           onLogout={logout}
         /> : <Navigate to="/dashboard" replace />}
       </RequireAuth>} />
+      <Route path="/payment/success" element={<PaymentSuccess />} />
+      <Route path="/payment/failure" element={<PaymentFailure />} />
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   );
