@@ -1,5 +1,6 @@
 package com.geover.parking.entity;
 
+import java.math.BigDecimal;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -24,8 +25,8 @@ public class Payment {
     private Integer id;
     
     @Positive
-    @Column(nullable = false)
-    private Double amount; 
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal amount;
 
     @NotNull
     @Column(nullable = false)
@@ -39,7 +40,7 @@ public class Payment {
     private Reservation reservation;
 
 
-    public Payment(Double amount, PaymentStatus status, Reservation reservation){
+    public Payment(BigDecimal amount, PaymentStatus status, Reservation reservation){
         this.amount = amount;
         this.status = status;
         this.reservation = reservation; 

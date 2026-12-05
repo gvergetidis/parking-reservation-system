@@ -1,5 +1,6 @@
 package com.geover.parking.service;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -121,7 +122,6 @@ public class ReservationService {
                 user.setStripeCustomerId(stripeCustomerId);
                 registredUserRepository.save(user);
             }
-            
 
             SessionCreateParams sessionParams = SessionCreateParams.builder()
                     .setMode(SessionCreateParams.Mode.PAYMENT)
@@ -136,12 +136,15 @@ public class ReservationService {
                     )
                     .addLineItem(
                             SessionCreateParams.LineItem.builder()
-                                    .setQuantity(Long.valueOf(1)) //Long.valueOf(reservation.getNumberOfHours())
+                                    .setQuantity(reservation.getNumberOfHours())
                                     .setPriceData(
                                             SessionCreateParams.LineItem.PriceData.builder()
                                                     .setCurrency("eur")
-                                                    // .setUnitAmount(reservation.getAmount().multiply(BigDecimal.valueOf(100)).longValue())
-                                                    .setUnitAmount(Long.valueOf((long) (reservation.getTotalPrice() * 100))) // Convert to cents
+                                                    // Stripe multiplies unit_amount by quantity. Pass the hourly rate here,
+                                                    // because quantity already contains the billable number of hours.
+                                                    .setUnitAmount(reservation.getParkingSpot().getParkingFacility().getHourlyRate()
+                                                            .multiply(BigDecimal.valueOf(100))
+                                                            .longValueExact())
                                                     .setProductData(
                                                             SessionCreateParams.LineItem.PriceData.ProductData.builder()
                                                                     .setName(reservation.getParkingSpot().getName())
@@ -210,12 +213,6 @@ public class ReservationService {
 
             log.info("Payment failed for Reservation Id: {}", reservationId);
         }
-        // else if ("checkout.session.async_payment_succeeded".equals(event.getType())) {
-        //     // Handle asynchronous payment success
-        // }
-        // else if ("checkout.session.async_payment_failed".equals(event.getType())) {
-        //     // Handle asynchronous payment failure
-        // }
         else{
             log.warn("Unhandled event type: {}", event.getType());
         }

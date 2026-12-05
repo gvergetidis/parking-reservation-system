@@ -1,5 +1,6 @@
 package com.geover.parking.entity;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -46,8 +47,8 @@ public class ParkingFacility {
     private Double longitude;
 
     @Positive
-    @Column(name = "hourly_rate", nullable = false)
-    private Double hourlyRate;
+    @Column(name = "hourly_rate", nullable = false, precision = 10, scale = 2)
+    private BigDecimal hourlyRate;
 
     @Embedded
     private ContactInfo contactInfo;

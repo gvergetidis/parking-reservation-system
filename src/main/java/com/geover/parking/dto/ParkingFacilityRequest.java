@@ -1,5 +1,6 @@
 package com.geover.parking.dto;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import jakarta.validation.constraints.Email;
@@ -32,7 +33,7 @@ public class ParkingFacilityRequest {
 
     @NotNull
     @Positive
-    private Double hourlyRate;
+    private BigDecimal hourlyRate;
 
     @NotNull
     private Integer areaId;
@@ -88,8 +89,8 @@ public class ParkingFacilityRequest {
         this.longitude = longitude;
     }
 
-    public Double getHourlyRate() { return hourlyRate; }
-    public void setHourlyRate(Double hourlyRate) { this.hourlyRate = hourlyRate; }
+    public BigDecimal getHourlyRate() { return hourlyRate; }
+    public void setHourlyRate(BigDecimal hourlyRate) { this.hourlyRate = hourlyRate; }
     
     // public String getLocation() {
     //     return location;

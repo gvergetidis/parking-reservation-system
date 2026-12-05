@@ -1,5 +1,7 @@
 package com.geover.parking.entity;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,8 +35,8 @@ public class Reservation {
     @Column(nullable = false)
     private LocalDateTime endDateTime;
 
-    @Column(name = "total_price", nullable = false)
-    private Double totalPrice;
+    @Column(name = "total_price", nullable = false, precision = 10, scale = 2)
+    private BigDecimal totalPrice;
 
     @NotNull
     @Column(nullable = false)
@@ -70,12 +72,13 @@ public class Reservation {
 
     public void calculateTotalPrice() {
         long minutes = java.time.Duration.between(startDateTime, endDateTime).toMinutes();
-        double hourlyRate = parkingSpot.getParkingFacility().getHourlyRate();
-        this.totalPrice = Math.ceil(minutes / 60.0) * hourlyRate;
+        long billableHours = (long) Math.ceil(minutes / 60.0);
+        this.totalPrice = parkingSpot.getParkingFacility().getHourlyRate()
+                .multiply(BigDecimal.valueOf(billableHours))
+                .setScale(2, RoundingMode.HALF_UP);
     }
-    
-
-
-
-
+    public long getNumberOfHours() {
+        long minutes = java.time.Duration.between(startDateTime, endDateTime).toMinutes();
+        return (long) Math.ceil(minutes / 60.0);
+    }
 }
