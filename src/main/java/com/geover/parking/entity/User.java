@@ -48,6 +48,10 @@ public class User {
     @Column(nullable = false)
     private String password;
 
+    /** Stripe Customer ID associated with this application user. */
+    @Column(name = "stripe_customer_id", unique = true)
+    private String stripeCustomerId;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role = Role.USER;

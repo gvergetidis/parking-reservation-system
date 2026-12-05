@@ -108,18 +108,25 @@ public class ReservationService {
         // log.info("Creating session for reservation with Id: {}", reservation.getId());
         
         RegistredUser user = registredUserRepository.findByUsername(authentication.getName()).orElseThrow(() -> new RuntimeException("Registered user not found"));
-
         try {
-            CustomerCreateParams customerParams = CustomerCreateParams.builder()
-                    .setName(user.getFname())
-                    .setEmail(user.getEmail())
-                    .build();
-            Customer customer = Customer.create(customerParams);
+            String stripeCustomerId = user.getStripeCustomerId();
+            // If customer does not exist, create a new customer in Stripe and save the customer ID to the user
+            if (stripeCustomerId == null || stripeCustomerId.isBlank()) {
+                CustomerCreateParams customerParams = CustomerCreateParams.builder()
+                        .setName(user.getFname() + " " + user.getLname())
+                        .setEmail(user.getEmail())
+                        .build();
+                Customer customer = Customer.create(customerParams);
+                stripeCustomerId = customer.getId();
+                user.setStripeCustomerId(stripeCustomerId);
+                registredUserRepository.save(user);
+            }
+            
 
             SessionCreateParams sessionParams = SessionCreateParams.builder()
                     .setMode(SessionCreateParams.Mode.PAYMENT)
                     .setBillingAddressCollection(SessionCreateParams.BillingAddressCollection.REQUIRED)
-                    .setCustomer(customer.getId())
+                    .setCustomer(stripeCustomerId)
                     .setSuccessUrl(successUrl)
                     .setCancelUrl(failureUrl)
                     .addLineItem(
@@ -157,15 +164,11 @@ public class ReservationService {
     public void capturePayment(Event event) {
         if ("checkout.session.completed".equals(event.getType())) {
 
-            // Session session;
-            // try {
-            //     session = (Session) event.getDataObjectDeserializer().deserializeUnsafe();
-            // } catch (Exception e) {
-            //     log.error("Failed to deserialize checkout session from event: {}", event.getId(), e);
-            //     return;
-            // }
             Session session = (Session) event.getDataObjectDeserializer().getObject().orElse(null);
-            if (session == null) return;
+            if (session == null){
+                log.error("Failed to deserialize checkout session from event: {}", event.getId());
+                return;
+            }
 
             String sessionId = session.getId();
             Reservation reservation = reservationRepository.findByPaymentSessionId(sessionId).orElseThrow(() -> new RuntimeException("Reservation not found for session Id: " + sessionId));
@@ -186,7 +189,13 @@ public class ReservationService {
             //         booking.getNumberOfRooms());
 
             log.info("Successfully confirmed the booking for Booking Id: {}", reservation.getId());
-        } else {
+        }
+        //else if ("payment_intent.payment_failed".equals(event.getType())) {}
+        //else if ("checkout.session.expired".equals(event.getType())) {}
+        //else if ("checkout.session.async_payment_succeeded".equals(event.getType())) {}
+        //else if ("checkout.session.async_payment_failed".equals(event.getType())) {}
+
+        else{
             log.warn("Unhandled event type: {}", event.getType());
         }
     }
