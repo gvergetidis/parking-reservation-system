@@ -1,27 +1,27 @@
 package com.geover.parking.service;
 
-import com.geover.parking.ParkingApplication;
-
-import java.math.BigDecimal;
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
 import com.geover.parking.dto.ReservationRequest;
+import com.geover.parking.entity.Payment;
+import com.geover.parking.entity.PaymentStatus;
 import com.geover.parking.entity.RegistredUser;
 import com.geover.parking.entity.Reservation;
 import com.geover.parking.entity.ReservationStatus;
 import com.geover.parking.mapper.ReservationMapper;
 import com.geover.parking.repository.ParkingSpotRepository;
+import com.geover.parking.repository.PaymentRepository;
 import com.geover.parking.repository.RegistredUserRepository;
 import com.geover.parking.repository.ReservationRepository;
 import com.geover.parking.repository.VehicleRepository;
 import com.stripe.exception.StripeException;
 import com.stripe.model.Customer;
 import com.stripe.model.Event;
+import com.stripe.model.PaymentIntent;
 import com.stripe.model.checkout.Session;
 import com.stripe.param.CustomerCreateParams;
 import com.stripe.param.checkout.SessionCreateParams;
@@ -37,14 +37,16 @@ public class ReservationService {
     private final RegistredUserRepository registredUserRepository;
     private final ParkingSpotRepository parkingSpotRepository;
     private final ReservationMapper reservationMapper;
+    private final PaymentRepository paymentRepository;
     private final String frontendUrl;
 
-    public ReservationService(ReservationRepository reservationRepository, VehicleRepository vehicleRepository, ParkingSpotRepository parkingSpotRepository, ReservationMapper reservationMapper, RegistredUserRepository registredUserRepository, @Value("${frontend.url}") String frontendUrl) {
+    public ReservationService(ReservationRepository reservationRepository, VehicleRepository vehicleRepository, ParkingSpotRepository parkingSpotRepository, ReservationMapper reservationMapper, RegistredUserRepository registredUserRepository, PaymentRepository paymentRepository, @Value("${frontend.url}") String frontendUrl) {
         this.reservationRepository = reservationRepository;
         this.vehicleRepository = vehicleRepository;
         this.parkingSpotRepository = parkingSpotRepository;
         this.reservationMapper = reservationMapper;
         this.registredUserRepository = registredUserRepository;
+        this.paymentRepository = paymentRepository;
         this.frontendUrl = frontendUrl;
     }
 
@@ -77,8 +79,6 @@ public class ReservationService {
     @Transactional
     public String initiateReservationPayment(Integer reservationId, Authentication authentication) throws Exception {
         Reservation reservation = reservationRepository.findById(reservationId).orElseThrow(() -> new RuntimeException("Reservation Not Found With Id: " + reservationId));
-        
-
         RegistredUser user = registredUserRepository.findByUsername(authentication.getName()).orElseThrow(() -> new RuntimeException("Registered user not found"));
 
         if (!user.equals(reservation.getRegistredUser())) {
@@ -129,6 +129,11 @@ public class ReservationService {
                     .setCustomer(stripeCustomerId)
                     .setSuccessUrl(successUrl)
                     .setCancelUrl(failureUrl)
+                    .setPaymentIntentData(
+                            SessionCreateParams.PaymentIntentData.builder()
+                                    .putMetadata("reservationId", String.valueOf(reservation.getId()))
+                                    .build()
+                    )
                     .addLineItem(
                             SessionCreateParams.LineItem.builder()
                                     .setQuantity(Long.valueOf(1)) //Long.valueOf(reservation.getNumberOfHours())
@@ -150,8 +155,10 @@ public class ReservationService {
                     .build();
 
             Session session = Session.create(sessionParams);
-            reservation.setPaymentSessionId(session.getId());
-            reservationRepository.save(reservation);
+
+            Payment payment = new Payment(reservation.getTotalPrice(), PaymentStatus.Pending, reservation);
+            payment.setPaymentSessionId(session.getId());
+            paymentRepository.save(payment);
 
             // log.info("Session created successfully for reservation with Id: {}", reservation.getId());
             return session.getUrl();
@@ -171,30 +178,44 @@ public class ReservationService {
             }
 
             String sessionId = session.getId();
-            Reservation reservation = reservationRepository.findByPaymentSessionId(sessionId).orElseThrow(() -> new RuntimeException("Reservation not found for session Id: " + sessionId));
+            Payment payment = paymentRepository.findByPaymentSessionId(sessionId).orElseThrow(() -> new RuntimeException("Payment not found for session Id: " + sessionId));
+            payment.setStatus(PaymentStatus.Succeeded);
+            paymentRepository.save(payment);
 
+            Reservation reservation = payment.getReservation();
             reservation.setReservationStatus(ReservationStatus.Confirmed);
             reservationRepository.save(reservation);
 
-            // List<Inventory> lockReservedInventory = inventoryRepository.findAndLockReservedInventory(
-            //         booking.getRoom().getId(),
-            //         booking.getCheckInDate(),
-            //         booking.getCheckOutDate(),
-            //         booking.getNumberOfRooms());
+            //TODO: Check parking spot locking mechanism
 
-            // inventoryRepository.confirmBooking(
-            //         booking.getRoom().getId(),
-            //         booking.getCheckInDate(),
-            //         booking.getCheckOutDate(),
-            //         booking.getNumberOfRooms());
-
-            log.info("Successfully confirmed the booking for Booking Id: {}", reservation.getId());
+            log.info("Successfully confirmed the reservation for Reservation Id: {}", reservation.getId());
         }
-        //else if ("payment_intent.payment_failed".equals(event.getType())) {}
-        //else if ("checkout.session.expired".equals(event.getType())) {}
-        //else if ("checkout.session.async_payment_succeeded".equals(event.getType())) {}
-        //else if ("checkout.session.async_payment_failed".equals(event.getType())) {}
+        else if ("payment_intent.payment_failed".equals(event.getType())) {
+            
+            PaymentIntent paymentIntent = (PaymentIntent) event.getDataObjectDeserializer().getObject().orElse(null);
+            if (paymentIntent == null){
+                log.error("Failed to deserialize payment intent from event: {}", event.getId());
+                return;
+            }
 
+            String reservationId = paymentIntent.getMetadata().get("reservationId");
+            if (reservationId == null) {
+                log.error("Failed payment intent has no reservation metadata: {}", paymentIntent.getId());
+                return;
+            }
+            // Find the payment by reservation ID and update its status to Failed
+            Payment payment = paymentRepository.findByReservationId(reservationId).orElseThrow(() -> new RuntimeException("Payment not found for reservation Id: " + reservationId));
+            payment.setStatus(PaymentStatus.Failed);
+            paymentRepository.save(payment);
+
+            log.info("Payment failed for Reservation Id: {}", reservationId);
+        }
+        // else if ("checkout.session.async_payment_succeeded".equals(event.getType())) {
+        //     // Handle asynchronous payment success
+        // }
+        // else if ("checkout.session.async_payment_failed".equals(event.getType())) {
+        //     // Handle asynchronous payment failure
+        // }
         else{
             log.warn("Unhandled event type: {}", event.getType());
         }

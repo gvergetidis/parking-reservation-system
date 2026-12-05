@@ -1,6 +1,8 @@
 package com.geover.parking.entity;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -10,7 +12,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -34,8 +36,6 @@ public class Reservation {
     @Column(name = "total_price", nullable = false)
     private Double totalPrice;
 
-    private String paymentSessionId;
-
     @NotNull
     @Column(nullable = false)
     private ReservationStatus reservationStatus = ReservationStatus.Pending_Payment;
@@ -53,8 +53,8 @@ public class Reservation {
     @JoinColumn(name = "parkingSpot_id", nullable = false)
     private ParkingSpot parkingSpot;
 
-    @OneToOne(mappedBy = "reservation")
-    private Payment payment;
+    @OneToMany(mappedBy = "reservation", fetch = FetchType.LAZY)
+    private List<Payment> payments = new ArrayList<>();
 
     public Reservation(LocalDateTime startDateTime, LocalDateTime endDateTime, Vehicle vehicle, RegistredUser registredUser, ParkingSpot parkingSpot){
         if (endDateTime.isBefore(startDateTime) || endDateTime.isEqual(startDateTime)) {
