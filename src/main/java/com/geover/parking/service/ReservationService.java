@@ -1,10 +1,12 @@
 package com.geover.parking.service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import com.geover.parking.dto.ReservationRequest;
@@ -57,10 +59,12 @@ public class ReservationService {
         return reservationRepository.findAllByRegistredUser(user);
     }
     
+    @Transactional
     public Reservation createReservation(ReservationRequest reservationRequest, Authentication authentication) {
         Reservation reservation = reservationMapper.toEntity(reservationRequest);
         reservation.setVehicle(vehicleRepository.findById(reservationRequest.getVehicle_id()).orElseThrow(() -> new RuntimeException("Vehicle not found")));
-        reservation.setParkingSpot(parkingSpotRepository.findById(reservationRequest.getParkingSpot_id()).orElseThrow(() -> new RuntimeException("Parking spot not found")));
+        // find parking spot with pessimistic lock to prevent concurrent reservations for the same spot
+        reservation.setParkingSpot(parkingSpotRepository.findByIdForUpdate(reservationRequest.getParkingSpot_id()).orElseThrow(() -> new RuntimeException("Parking spot not found")));
         // find registred user fromt the jwt token and set it to the reservation
         String username = authentication.getName();
         RegistredUser user = registredUserRepository.findByUsername(username).orElseThrow(() -> new RuntimeException("Registered user not found"));
@@ -70,10 +74,17 @@ public class ReservationService {
         if (!reservation.getVehicle().getRegistredUser().getId().equals(user.getId())) {
             throw new RuntimeException("Selected vehicle does not belong to the authenticated user");
         }
-        if (parkingSpotRepository.isParkingSpotReserved(reservation.getParkingSpot().getId(), reservation.getStartDateTime(), reservation.getEndDateTime())) {
+        if (parkingSpotRepository.isParkingSpotUnavailable(
+                reservation.getParkingSpot().getId(),
+                reservation.getStartDateTime(),
+                reservation.getEndDateTime(),
+                LocalDateTime.now())) {
             throw new RuntimeException("Selected parking spot is already reserved for the selected time range");
         }
         reservation.calculateTotalPrice();
+        // set reservation status to Pending_Payment and set hold expiration time to 10 minutes from now
+        reservation.setReservationStatus(ReservationStatus.Pending_Payment);
+        reservation.setHoldExpiresAt(LocalDateTime.now().plusMinutes(10));
         return reservationRepository.save(reservation);
     }
 
@@ -182,16 +193,46 @@ public class ReservationService {
 
             String sessionId = session.getId();
             Payment payment = paymentRepository.findByPaymentSessionId(sessionId).orElseThrow(() -> new RuntimeException("Payment not found for session Id: " + sessionId));
+            Reservation reservation = payment.getReservation();
+            // If the reservation is already confirmed we do not proceed with confirming the payment
+            // Ensuring idempotency in case of duplicate events from Stripe
+            if (reservation.getReservationStatus() == ReservationStatus.Confirmed) {
+                return;
+            }
+            // If the reservation hold has expired, we do not proceed with confirming the payment
+            if (reservation.getHoldExpiresAt() != null && reservation.getHoldExpiresAt().isBefore(LocalDateTime.now())) {
+                log.warn("Payment completed after reservation hold expired: {}", reservation.getId());
+                // The user must be refunded, and the reservation should be marked as expired. This is a business decision that needs to be handled appropriately.
+                return;
+            }
             payment.setStatus(PaymentStatus.Succeeded);
             paymentRepository.save(payment);
 
-            Reservation reservation = payment.getReservation();
             reservation.setReservationStatus(ReservationStatus.Confirmed);
             reservationRepository.save(reservation);
 
-            //TODO: Check parking spot locking mechanism
-
             log.info("Successfully confirmed the reservation for Reservation Id: {}", reservation.getId());
+        }
+        // Handle the case where the stripe checkout session has expired 
+        // because the user never completed the payment in time.
+        // We mark the payment as failed and the reservation as expired.
+        else if ("checkout.session.expired".equals(event.getType())) {
+            Session session = (Session) event.getDataObjectDeserializer().getObject().orElse(null);
+            if (session == null) {
+                log.error("Failed to deserialize expired checkout session from event: {}", event.getId());
+                return;
+            }
+
+            paymentRepository.findByPaymentSessionId(session.getId()).ifPresent(payment -> {
+                payment.setStatus(PaymentStatus.Failed);
+                paymentRepository.save(payment);
+
+                Reservation reservation = payment.getReservation();
+                if (reservation.getReservationStatus() == ReservationStatus.Pending_Payment) {
+                    reservation.setReservationStatus(ReservationStatus.Expired);
+                    reservationRepository.save(reservation);
+                }
+            });
         }
         else if ("payment_intent.payment_failed".equals(event.getType())) {
             
@@ -210,11 +251,26 @@ public class ReservationService {
             Payment payment = paymentRepository.findByReservationId(reservationId).orElseThrow(() -> new RuntimeException("Payment not found for reservation Id: " + reservationId));
             payment.setStatus(PaymentStatus.Failed);
             paymentRepository.save(payment);
+            payment.getReservation().setReservationStatus(ReservationStatus.Expired);
+            reservationRepository.save(payment.getReservation());
 
             log.info("Payment failed for Reservation Id: {}", reservationId);
         }
         else{
             log.warn("Unhandled event type: {}", event.getType());
+        }
+    }
+
+    @Scheduled(fixedRate = 60_000)
+    @Transactional
+    // This method will run every minute to expire pending reservations that have passed their hold expiration time
+    public void expirePendingReservations() {
+        List<Reservation> expiredReservations = reservationRepository.findByReservationStatusAndHoldExpiresAtBefore(ReservationStatus.Pending_Payment,LocalDateTime.now());
+        for (Reservation reservation : expiredReservations) {
+            reservation.setReservationStatus(ReservationStatus.Expired);
+        }
+        if (!expiredReservations.isEmpty()) {
+            reservationRepository.saveAll(expiredReservations);
         }
     }
 }

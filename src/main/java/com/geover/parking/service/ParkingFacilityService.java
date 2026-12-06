@@ -62,7 +62,8 @@ public class ParkingFacilityService {
                 .orElseThrow(() -> new IllegalArgumentException("Invalid parking facility ID"));
         List<ParkingSpot> availableSpots = new ArrayList<>();
         for (ParkingSpot spot : parkingFacility.getParkingSpots()) {
-            boolean isOccupied = parkingSpotRepository.isParkingSpotReserved(spot.getId(), startTime, endTime);
+            boolean isOccupied = parkingSpotRepository.isParkingSpotUnavailable(
+                    spot.getId(), startTime, endTime, java.time.LocalDateTime.now());
             if (!isOccupied) {
                 availableSpots.add(spot);
             }

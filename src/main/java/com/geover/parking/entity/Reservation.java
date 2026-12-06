@@ -35,6 +35,9 @@ public class Reservation {
     @Column(nullable = false)
     private LocalDateTime endDateTime;
 
+    @Column(name = "hold_expires_at")
+    private LocalDateTime holdExpiresAt;
+
     @Column(name = "total_price", nullable = false, precision = 10, scale = 2)
     private BigDecimal totalPrice;
 
