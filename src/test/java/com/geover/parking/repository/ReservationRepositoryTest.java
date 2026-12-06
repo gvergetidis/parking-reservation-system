@@ -3,6 +3,7 @@ package com.geover.parking.repository;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +20,7 @@ import com.geover.parking.entity.ParkingFacility;
 import com.geover.parking.entity.ParkingSpot;
 import com.geover.parking.entity.RegistredUser;
 import com.geover.parking.entity.Reservation;
+import com.geover.parking.entity.ReservationStatus;
 import com.geover.parking.entity.Vehicle;
 
 //spring.flyway.enabled=true
@@ -60,6 +62,9 @@ class ReservationRepositoryTest {
         ParkingFacility facility = new ParkingFacility(
                 "Main Parking",
                 new ContactInfo("2101234567", "info@parking.com"));
+        facility.setLatitude(37.9838);
+        facility.setLongitude(23.7275);
+        facility.setHourlyRate(new BigDecimal("3.50"));
         facility.setArea(area);
         facility = parkingFacilityRepository.save(facility);
 
@@ -81,6 +86,7 @@ class ReservationRepositoryTest {
                 vehicle,
                 user,
                 spot);
+        reservation.calculateTotalPrice();
 
         Reservation savedReservation = reservationRepository.saveAndFlush(reservation);
         Reservation loadedReservation = reservationRepository.findById(savedReservation.getId()).orElseThrow();
@@ -88,5 +94,8 @@ class ReservationRepositoryTest {
         assertThat(loadedReservation.getId()).isNotNull();
         assertThat(loadedReservation.getStartDateTime()).isEqualTo(reservation.getStartDateTime());
         assertThat(loadedReservation.getEndDateTime()).isEqualTo(reservation.getEndDateTime());
+        assertThat(loadedReservation.getTotalPrice()).isEqualByComparingTo("7.00");
+        assertThat(loadedReservation.getReservationStatus())
+                .isEqualTo(ReservationStatus.Pending_Payment);
     }
 }
