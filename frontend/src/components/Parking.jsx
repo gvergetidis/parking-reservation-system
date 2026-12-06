@@ -1,7 +1,8 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { divIcon } from "leaflet";
 import { Link } from "react-router-dom";
 import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { getReservations } from "../api";
 function parkingIcon(parking) {
   const capacity = Number(parking.capacity ?? parking.parkingSpots?.length ?? parking.spaces ?? 0);
   const available = Number(parking.spaces ?? 0);
@@ -124,19 +125,72 @@ export function ParkingCard({ parking }) {
 }
 
 export function PaymentSuccess() {
-  return (
-    <main>
-      <h1>Payment submitted</h1>
-      <p>
-        Your payment was submitted. Your reservation will be confirmed after
-        Stripe notifies the server.
-      </p>
+  const searchParams = new URLSearchParams(window.location.search);
+  const reservationId = searchParams.get("reservationId") || searchParams.get("reservation_id");
+  const sessionId = searchParams.get("session_id");
+  const [reservation, setReservation] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-      <Link to="/reservations">
-        View my reservations
-      </Link>
+  useEffect(() => {
+    getReservations()
+      .then((items) => {
+        const reservations = Array.isArray(items) ? items : [];
+        const match = reservationId
+          ? reservations.find((item) => String(item.id) === String(reservationId))
+          : reservations[0];
+        setReservation(match ?? null);
+      })
+      .catch(() => setReservation(null))
+      .finally(() => setLoading(false));
+  }, [reservationId]);
+
+  const formatDateTime = (value) => value
+    ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value))
+    : "—";
+  const amount = reservation?.totalPrice == null ? "—" : `€${Number(reservation.totalPrice).toFixed(2)}`;
+
+  return (
+    <main className="min-h-screen bg-[#f6f7f9] px-5 py-10 sm:px-8 sm:py-16">
+      <div className="mx-auto max-w-3xl">
+        <div className="text-center">
+          <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#e7f7ee] text-3xl text-[#16834b] shadow-sm">✓</div>
+          <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-[#e46738]">Payment complete</p>
+          <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-[#172033] sm:text-5xl">Thank you for your reservation</h1>
+          <p className="mx-auto mt-4 max-w-xl leading-7 text-[#667085]">Your payment was received successfully. We’ve saved your parking reservation and sent the details to your account.</p>
+        </div>
+
+        <section className="mt-10 overflow-hidden rounded-3xl border border-[#e7e9ee] bg-white shadow-[0_18px_50px_rgba(23,32,51,0.08)]">
+          <div className="flex flex-col gap-3 border-b border-[#eef0f3] px-6 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#98a2b3]">Reservation details</p>
+              <h2 className="mt-2 font-display text-2xl font-bold text-[#172033]">{reservation?.facilityName || "Your parking reservation"}</h2>
+            </div>
+            <span className="w-fit rounded-full bg-[#e7f7ee] px-3 py-1.5 text-sm font-bold text-[#16834b]">{reservation?.reservationStatus?.replaceAll("_", " ") || "Payment received"}</span>
+          </div>
+
+          <div className="grid gap-6 px-6 py-7 sm:grid-cols-2 sm:px-8">
+            <Detail label="Reservation number" value={reservation?.id ? `#${reservation.id}` : reservationId ? `#${reservationId}` : "Available in My reservations"} />
+            <Detail label="Amount paid" value={amount} valueClass="text-xl font-bold text-[#172033]" />
+            <Detail label="Start" value={loading ? "Loading…" : formatDateTime(reservation?.startDateTime)} />
+            <Detail label="End" value={loading ? "Loading…" : formatDateTime(reservation?.endDateTime)} />
+            <Detail label="Payment status" value="Paid" valueClass="text-[#16834b]" />
+            <Detail label="Payment method" value="Secure card payment" />
+          </div>
+
+          {sessionId && <div className="mx-6 mb-7 rounded-2xl bg-[#f8fafc] px-4 py-3 text-xs text-[#667085] sm:mx-8">Payment reference: <span className="font-semibold text-[#344054]">{sessionId}</span></div>}
+        </section>
+
+        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+          <Link to="/reservations" className="rounded-xl bg-[#f27d4b] px-6 py-3 text-center text-sm font-bold text-white shadow-lg shadow-[#f27d4b]/20 transition hover:bg-[#e46738]">View my reservations</Link>
+          <Link to="/dashboard" className="rounded-xl border border-[#d8dde6] bg-white px-6 py-3 text-center text-sm font-bold text-[#344054] transition hover:border-[#f27d4b] hover:text-[#e46738]">Back to dashboard</Link>
+        </div>
+      </div>
     </main>
   );
+}
+
+function Detail({ label, value, valueClass = "text-[#344054]" }) {
+  return <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#98a2b3]">{label}</p><p className={`mt-2 text-sm ${valueClass}`}>{value}</p></div>;
 }
 
 

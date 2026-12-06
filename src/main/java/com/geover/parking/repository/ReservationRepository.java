@@ -11,7 +11,7 @@ import com.geover.parking.entity.Reservation;
 import com.geover.parking.entity.ReservationStatus;
 
 public interface ReservationRepository extends JpaRepository<Reservation, Integer> {
-    List<Reservation> findAllByRegistredUser(RegistredUser user);
+    List<Reservation> findAllByRegistredUserOrderByCreatedAtDesc(RegistredUser user);
     Optional<Reservation> findById(Integer id);
     List<Reservation> findByReservationStatusAndHoldExpiresAtBefore(ReservationStatus status,LocalDateTime time);
 }

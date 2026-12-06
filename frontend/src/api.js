@@ -143,3 +143,7 @@ export function startReservationPayment(reservationId) {
     method: 'POST',
   });
 }
+
+export function cancelReservation(reservationId) {
+  return request(`/reservations/${reservationId}/cancel`, { method: 'POST' });
+}

@@ -1,9 +1,6 @@
 
 7. Cahnge to orofo row col system
 
-4. Payment wiht card and card saving
-8. Pricing
-
 9.  email sendin as notification
 10. cancel booking and refunding
 

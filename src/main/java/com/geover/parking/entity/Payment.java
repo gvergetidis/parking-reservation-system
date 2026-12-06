@@ -34,6 +34,9 @@ public class Payment {
 
     private String paymentSessionId;
 
+    @Column(name = "payment_intent_id")
+    private String paymentIntentId;
+
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "reservation_id", nullable = false)

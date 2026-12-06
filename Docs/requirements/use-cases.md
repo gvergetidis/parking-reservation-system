@@ -270,7 +270,9 @@ Cancel an existing parking reservation.
 
 **Preconditions:**
 - User is authenticated.
-- User has an existing reservation that can be cancelled.
+- User has an existing reservation in the `CONFIRMED` state.
+- The reservation has been paid successfully.
+- The reservation has not yet become `ACTIVE`.
 
 **Trigger:**  
 User decides to cancel a reservation.
@@ -282,13 +284,16 @@ User decides to cancel a reservation.
 4. User selects the cancellation option.
 5. System asks the user to confirm the cancellation.
 6. User confirms the cancellation.
-7. System cancels the reservation.
-8. System updates the availability of the parking space.
-9. System informs the user that the reservation was successfully cancelled.
+7. User specifies the card to which the refund should be issued.
+8. System verifies that the reservation is still in the `CONFIRMED` state.
+9. System cancels the reservation.
+10. System automatically refunds the full price paid to the specified card.
+11. System updates the availability of the parking space.
+12. System informs the user that the reservation was successfully cancelled and the refund was initiated.
 
 **Alternative Flows:**
 - **A1. Reservation cannot be cancelled:**  
-  System informs the user that the reservation can no longer be cancelled.
+  System informs the user that only `CONFIRMED` reservations can be cancelled.
 - **A2. User cancels the operation:**  
   System returns to the reservation details without making any changes.
 - **A3. Reservation not found:**  
@@ -296,6 +301,7 @@ User decides to cancel a reservation.
 
 **Postconditions:**
 - The reservation is cancelled.
+- The full price paid is automatically refunded to the specified card.
 - The parking space becomes available for other reservations, where applicable.
 
 
@@ -399,7 +405,6 @@ Administrator decides to manage the parking facilities.
 
 
 # Open Issues
-- What is the cancellation/refund policy? [UC-08](#uc-08-cancel-reservation)
 - What is the exact duration before reservation expiration when the warning is sent? [UC-10](#uc-10-receive-expiration-warning)
 - How is the additional charge calculated, if applicable? [UC-10](#uc-10-receive-expiration-warning)
 - What happens if two users attempt to reserve the same parking space simultaneously? [UC-05](#uc-05-reserve-parking-space)

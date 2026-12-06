@@ -26,6 +26,8 @@ import com.stripe.model.Customer;
 import com.stripe.model.Event;
 import com.stripe.model.PaymentIntent;
 import com.stripe.model.checkout.Session;
+import com.stripe.model.Refund;
+import com.stripe.param.RefundCreateParams;
 import com.stripe.param.CustomerCreateParams;
 import com.stripe.param.checkout.SessionCreateParams;
 
@@ -56,7 +58,7 @@ public class ReservationService {
     public List<Reservation> getAllReservations(String username) {
         RegistredUser user = registredUserRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("Registered user not found"));
-        return reservationRepository.findAllByRegistredUser(user);
+        return reservationRepository.findAllByRegistredUserOrderByCreatedAtDesc(user);
     }
     
     @Transactional
@@ -114,6 +116,46 @@ public class ReservationService {
         reservationRepository.save(reservation);
 
         return sessionUrl;
+    }
+
+    @Transactional
+    public Reservation cancelReservation(Integer reservationId, Authentication authentication) throws StripeException {
+        Reservation reservation = reservationRepository.findById(reservationId) .orElseThrow(() -> new IllegalArgumentException("Reservation not found"));
+
+        RegistredUser user = registredUserRepository.findByUsername(authentication.getName()).orElseThrow(() -> new IllegalArgumentException("Registered user not found"));
+
+        if (!user.getId().equals(reservation.getRegistredUser().getId())) {
+            throw new SecurityException("Reservation does not belong to the authenticated user");
+        }
+
+        if (reservation.getReservationStatus() != ReservationStatus.Confirmed) {
+            throw new IllegalStateException("Only confirmed reservations can be cancelled");
+        }
+
+        Payment payment = paymentRepository.findByReservationId(reservationId).orElseThrow(() -> new IllegalStateException("Payment not found for reservation"));
+
+        if (payment.getStatus() != PaymentStatus.Succeeded) {
+            throw new IllegalStateException("Only successfully paid reservations can be refunded");
+        }
+
+        if (payment.getPaymentSessionId() == null || payment.getPaymentSessionId().isBlank()) {
+            throw new IllegalStateException("Payment does not have a Stripe session identifier");
+        }
+
+        // Stripe refunds always return funds to the original payment method.
+        Session session = Session.retrieve(payment.getPaymentSessionId());
+        String paymentIntentId = session.getPaymentIntent();
+        if (paymentIntentId == null || paymentIntentId.isBlank()) {
+            throw new IllegalStateException("Stripe payment intent not found");
+        }
+
+        RefundCreateParams refundParams = RefundCreateParams.builder().setPaymentIntent(paymentIntentId).build();
+        Refund.create(refundParams);
+
+        payment.setStatus(PaymentStatus.Refund_Pending);
+        reservation.setReservationStatus(ReservationStatus.Cancelled);
+        paymentRepository.save(payment);
+        return reservationRepository.save(reservation);
     }
 
     public String getCheckoutSession(Reservation reservation, String successUrl, String failureUrl, Authentication authentication) throws Exception {
@@ -206,6 +248,7 @@ public class ReservationService {
                 return;
             }
             payment.setStatus(PaymentStatus.Succeeded);
+            payment.setPaymentIntentId(session.getPaymentIntent());
             paymentRepository.save(payment);
 
             reservation.setReservationStatus(ReservationStatus.Confirmed);
@@ -248,13 +291,35 @@ public class ReservationService {
                 return;
             }
             // Find the payment by reservation ID and update its status to Failed
-            Payment payment = paymentRepository.findByReservationId(reservationId).orElseThrow(() -> new RuntimeException("Payment not found for reservation Id: " + reservationId));
+            Payment payment = paymentRepository.findByReservationId(Integer.valueOf(reservationId)).orElseThrow(() -> new RuntimeException("Payment not found for reservation Id: " + reservationId));
             payment.setStatus(PaymentStatus.Failed);
             paymentRepository.save(payment);
             payment.getReservation().setReservationStatus(ReservationStatus.Expired);
             reservationRepository.save(payment.getReservation());
 
             log.info("Payment failed for Reservation Id: {}", reservationId);
+        }
+        else if ("refund.created".equals(event.getType())|| "refund.updated".equals(event.getType())|| "refund.failed".equals(event.getType())) {
+            Refund refund = (Refund) event.getDataObjectDeserializer().getObject().orElse(null);
+            if (refund == null) {
+                log.error("Failed to deserialize refund from event: {}", event.getId());
+                return;
+            }
+            String paymentIntentId = refund.getPaymentIntent();
+            if (paymentIntentId == null || paymentIntentId.isBlank()) {
+                log.error("Refund {} has no payment intent", refund.getId());
+                return;
+            }
+            Payment payment = paymentRepository.findByPaymentIntentId(paymentIntentId).orElseThrow(() -> new RuntimeException("Payment not found for payment intent: " + paymentIntentId));
+            String refundStatus = refund.getStatus();
+            if ("succeeded".equalsIgnoreCase(refundStatus)) {
+                payment.setStatus(PaymentStatus.Refunded);
+            } else if ("failed".equalsIgnoreCase(refundStatus) || "canceled".equalsIgnoreCase(refundStatus)) {
+                payment.setStatus(PaymentStatus.Refund_Failed);
+            } else {
+                payment.setStatus(PaymentStatus.Refund_Pending);
+            }
+            paymentRepository.save(payment);
         }
         else{
             log.warn("Unhandled event type: {}", event.getType());

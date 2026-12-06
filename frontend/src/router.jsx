@@ -25,6 +25,8 @@ import { FacilityDetails } from "./screens/FacilityDetails";
 import { Reservation } from "./screens/Reservation";
 import { Vehicles } from "./screens/Vehicles";
 import { Reservations } from "./screens/Reservations";
+import { CancelReservation } from "./screens/CancelReservation";
+import { CancellationComplete } from "./screens/CancellationComplete";
 import { Profile } from "./screens/Profile";
 import { PaymentSuccess, PaymentFailure} from "./components/Parking";
 
@@ -124,7 +126,9 @@ export default function AppRoutes() {
       /></RequireAuth>} />
       <Route path="/profile" element={<RequireAuth authenticated={authenticated} authLoading={authLoading}><Profile user={user} onLogout={logout} /></RequireAuth>} />
       <Route path="/vehicles" element={<RequireAuth authenticated={authenticated} authLoading={authLoading}><Vehicles onLogout={logout} /></RequireAuth>} />
-      <Route path="/reservations" element={<RequireAuth authenticated={authenticated} authLoading={authLoading}><Reservations onBack={() => navigate("/dashboard")} onLogout={logout} /></RequireAuth>} />
+      <Route path="/reservations" element={<RequireAuth authenticated={authenticated} authLoading={authLoading}><Reservations onBack={() => navigate("/dashboard")} onLogout={logout} onCancel={(reservation) => navigate(`/reservations/${reservation.id}/cancel`, { state: { reservation } })} /></RequireAuth>} />
+      <Route path="/reservations/:reservationId/cancel" element={<RequireAuth authenticated={authenticated} authLoading={authLoading}><CancelReservation onBack={() => navigate("/reservations")} onLogout={logout} /></RequireAuth>} />
+      <Route path="/reservations/:reservationId/cancelled" element={<RequireAuth authenticated={authenticated} authLoading={authLoading}><CancellationComplete onReservations={() => navigate("/reservations")} onLogout={logout} /></RequireAuth>} />
       <Route path="/results" element={<RequireAuth authenticated={authenticated} authLoading={authLoading}><ResultsRoute
         areas={areas} facilities={facilities} onBack={() => navigate("/dashboard")}
       /></RequireAuth>} />

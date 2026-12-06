@@ -85,8 +85,10 @@ For the current stage, it is also acceptable to keep the page markup in `index.h
 
 9. **Reservation details**
    - Facility, space, vehicle, dates, payment status, and reservation status
-   - Cancellation confirmation modal
-   - Clear error state if cancellation is not allowed
+   - Cancellation action only while the reservation status is `CONFIRMED`
+   - Cancellation confirmation modal showing the full refund amount
+   - Card selection for the automatic refund
+   - Clear error state if the reservation is no longer `CONFIRMED`
 
 10. **My vehicles**
     - List of the user’s vehicles

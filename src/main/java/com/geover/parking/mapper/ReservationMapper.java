@@ -19,6 +19,7 @@ public interface ReservationMapper {
     @Mapping(target = "payments", ignore = true)
     @Mapping(target = "totalPrice", ignore = true)
     @Mapping(target = "holdExpiresAt", ignore = true)
+    @Mapping (target = "createdAt", ignore = true)
     Reservation toEntity(ReservationRequest request);
 
     @Mapping(target = "facilityName", source = "parkingSpot.parkingFacility.name")

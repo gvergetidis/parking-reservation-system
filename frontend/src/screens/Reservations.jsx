@@ -21,7 +21,7 @@ function statusClass(status) {
   return "bg-[#fff8e6] text-[#9a6b00]";
 }
 
-export function Reservations({ onBack, onLogout }) {
+export function Reservations({ onBack, onLogout, onCancel }) {
   const [reservations, setReservations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -29,7 +29,11 @@ export function Reservations({ onBack, onLogout }) {
   useEffect(() => {
     let active = true;
     getReservations()
-      .then((response) => active && setReservations(Array.isArray(response) ? response : []))
+      .then((response) => active && setReservations(
+        (Array.isArray(response) ? response : []).sort(
+          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+        ),
+      ))
       .catch((requestError) => active && setError(requestError.message))
       .finally(() => active && setLoading(false));
     return () => { active = false; };
@@ -79,6 +83,7 @@ export function Reservations({ onBack, onLogout }) {
                 <div className="mt-5 border-t border-[#eef0f3] pt-4 sm:mt-0 sm:border-0 sm:pt-0 sm:text-right">
                   <p className="text-xs font-bold uppercase tracking-wide text-[#98a2b3]">Total</p>
                   <p className="mt-1 text-2xl font-bold text-[#172033]">€{Number(reservation.totalPrice ?? 0).toFixed(2)}</p>
+                  {reservation.reservationStatus === "Confirmed" && <button onClick={() => onCancel(reservation)} className="mt-3 rounded-xl border border-[#e46738] px-4 py-2 text-sm font-bold text-[#e46738] hover:bg-[#fff8f4]">Cancel reservation</button>}
                 </div>
                 </div>
               </article>

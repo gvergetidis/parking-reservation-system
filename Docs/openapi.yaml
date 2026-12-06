@@ -1,387 +1,275 @@
 openapi: 3.0.3
 info:
   title: Parking Reservation API
-  description: |
-    API contract for the parking reservation system. Endpoints marked as
-    planned describe the intended future API and are not implemented yet.
+  description: API for authentication, parking-facility discovery, vehicle registration, reservations, payments, and Stripe webhook processing.
   version: 0.1.0
-  contact:
-    name: Parking Reservation System team
 servers:
   - url: http://localhost:8080
     description: Local development server
 tags:
   - name: Authentication
+    description: Register users, authenticate them, and retrieve the current user.
   - name: Areas
+    description: Manage and list parking areas.
   - name: Parking facilities
+    description: Manage facilities, images, and available parking spots.
   - name: Vehicles
+    description: Manage vehicles belonging to the authenticated user.
   - name: Reservations
-  - name: Planned
-    description: Future endpoints reserved for upcoming implementation
+    description: Create and list reservations and start their payment flow.
+  - name: Webhooks
+    description: Receive payment and refund events from Stripe.
 security:
   - bearerAuth: []
-
 paths:
+  /api/auth/me:
+    get:
+      tags: [Authentication]
+      summary: Get the current user
+      description: Returns the profile and role of the user identified by the bearer token.
+      responses:
+        '200': { description: Current authenticated user, content: { application/json: { schema: { $ref: '#/components/schemas/CurrentUser' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /api/auth/signup:
     post:
       tags: [Authentication]
       summary: Register a user
+      description: Creates a registered user account and stores the password securely.
       security: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RegisteredUserRequest'
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/RegisteredUserRequest' } } } }
       responses:
-        '200':
-          description: User created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RegisteredUser'
-        '400':
-          $ref: '#/components/responses/ValidationError'
-
+        '200': { description: User created, content: { application/json: { schema: { $ref: '#/components/schemas/RegisteredUser' } } } }
+        '400': { $ref: '#/components/responses/ValidationError' }
   /api/auth/signin:
     post:
       tags: [Authentication]
       summary: Sign in and receive a JWT
+      description: Authenticates a username and password and returns a JWT for subsequent requests.
       security: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/LoginRequest'
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/LoginRequest' } } } }
       responses:
-        '200':
-          description: JWT token
-          content:
-            text/plain:
-              schema:
-                type: string
-                example: eyJhbGciOiJIUzI1NiJ9...
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-
+        '200': { description: JWT token, content: { text/plain: { schema: { type: string, example: eyJhbGciOiJIUzI1NiJ9... } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /areas:
+    get:
+      tags: [Areas]
+      summary: List areas
+      description: Returns all parking areas available in the system.
+      responses:
+        '200': { description: Parking areas, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Area' } } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
     post:
       tags: [Areas]
       summary: Create an area
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AreaRequest'
+      description: Creates a new parking area. Restricted to administrators.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/AreaRequest' } } } }
       responses:
-        '201':
-          description: Area created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Area'
-        '400':
-          $ref: '#/components/responses/ValidationError'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-
+        '201': { description: Area created, content: { application/json: { schema: { $ref: '#/components/schemas/Area' } } } }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /ParkingFacility:
     get:
       tags: [Parking facilities]
       summary: List parking facilities
+      description: Returns all parking facilities with their area and parking-spot information.
       responses:
-        '200':
-          description: Parking facilities
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ParkingFacility'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
+        '200': { description: Parking facilities, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/ParkingFacility' } } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
     post:
       tags: [Parking facilities]
       summary: Create a parking facility
+      description: Creates a facility and its optional parking spots. Restricted to administrators.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ParkingFacilityRequest' } } } }
+      responses:
+        '200': { description: Parking facility created, content: { application/json: { schema: { $ref: '#/components/schemas/ParkingFacility' } } } }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /ParkingFacility/available-spots:
+    get:
+      tags: [Parking facilities]
+      summary: Find available parking spots
+      description: Returns spots available in a facility between the supplied local ISO-8601 date-times.
+      parameters:
+        - { name: parkingFacilityId, in: query, required: true, schema: { type: integer, format: int32 } }
+        - { name: startTime, in: query, required: true, schema: { type: string, example: '2026-11-15T09:00:00' } }
+        - { name: endTime, in: query, required: true, schema: { type: string, example: '2026-11-15T12:00:00' } }
+      responses:
+        '200': { description: Available parking spots, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/ParkingSpot' } } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /ParkingFacility/{facilityId}/image:
+    post:
+      tags: [Parking facilities]
+      summary: Upload a facility image
+      description: Uploads an image for a facility and returns the updated facility. Restricted to administrators.
+      parameters: [{ $ref: '#/components/parameters/FacilityId' }]
       requestBody:
         required: true
         content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ParkingFacilityRequest'
+          multipart/form-data:
+            schema: { type: object, required: [image], properties: { image: { type: string, format: binary } } }
       responses:
-        '200':
-          description: Parking facility created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ParkingFacility'
-        '400':
-          $ref: '#/components/responses/ValidationError'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-
+        '200': { description: Facility updated, content: { application/json: { schema: { $ref: '#/components/schemas/ParkingFacility' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /ParkingFacility/images/{filename}:
+    get:
+      tags: [Parking facilities]
+      summary: Retrieve a facility image
+      description: Returns a stored facility image by filename. This endpoint is public.
+      security: []
+      parameters: [{ name: filename, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Image file, content: { image/*: {}, application/octet-stream: {} } }
+        '404': { description: Image not found }
   /vehicles:
     get:
       tags: [Vehicles]
-      summary: List vehicles
+      summary: List the current user's vehicles
+      description: Returns all vehicles owned by the authenticated user.
       responses:
-        '200':
-          description: Vehicles
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Vehicle'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
+        '200': { description: User vehicles, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Vehicle' } } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
     post:
       tags: [Vehicles]
-      summary: Register a vehicle for the authenticated user
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/VehicleRequest'
+      summary: Register a vehicle
+      description: Registers a vehicle for the authenticated user.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/VehicleRequest' } } } }
       responses:
-        '200':
-          description: Vehicle created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Vehicle'
-        '400':
-          $ref: '#/components/responses/ValidationError'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-
+        '200': { description: Vehicle created, content: { application/json: { schema: { $ref: '#/components/schemas/Vehicle' } } } }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /reservations:
     get:
-      tags: [Planned]
-      summary: List the authenticated user's reservations
-      description: Planned endpoint for UC-07.
-      x-lifecycle: planned
+      tags: [Reservations]
+      summary: List the current user's reservations
+      description: Returns reservations associated with the authenticated user.
       responses:
-        '200':
-          description: User reservations
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Reservation'
+        '200': { description: User reservations, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Reservation' } } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
     post:
       tags: [Reservations]
       summary: Create a reservation
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ReservationRequest'
+      description: Reserves a parking spot for the authenticated user for the requested period.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ReservationRequest' } } } }
       responses:
-        '200':
-          description: Reservation created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Reservation'
-        '400':
-          $ref: '#/components/responses/ValidationError'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-
-  # Planned endpoints: reserved in the contract for the next implementation phases.
-  /areas/{areaId}/parking-facilities:
-    get:
-      tags: [Planned]
-      summary: Search parking facilities by area
-      description: Planned endpoint for UC-04. Availability rules still need to be finalized.
-      x-lifecycle: planned
-      parameters:
-        - $ref: '#/components/parameters/AreaId'
-      responses:
-        '200':
-          description: Matching facilities and availability
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ParkingFacility'
-
-  /reservations/{reservationId}:
-    get:
-      tags: [Planned]
-      summary: Get reservation details
-      description: Planned endpoint for viewing a reservation.
-      x-lifecycle: planned
-      parameters:
-        - $ref: '#/components/parameters/ReservationId'
-      responses:
-        '200':
-          description: Reservation details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Reservation'
-    delete:
-      tags: [Planned]
-      summary: Cancel a reservation
-      description: Planned endpoint for UC-08. Refund and cancellation policy is not finalized.
-      x-lifecycle: planned
-      parameters:
-        - $ref: '#/components/parameters/ReservationId'
-      responses:
-        '204':
-          description: Reservation cancelled
-
-  /reservations/{reservationId}/payment:
+        '200': { description: Reservation created, content: { application/json: { schema: { $ref: '#/components/schemas/Reservation' } } } }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /reservations/{reservationId}/payments:
     post:
-      tags: [Planned]
-      summary: Pay for a reservation
-      description: Planned endpoint for UC-06; payment-provider integration is not implemented.
-      x-lifecycle: planned
-      parameters:
-        - $ref: '#/components/parameters/ReservationId'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PaymentRequest'
+      tags: [Reservations]
+      summary: Start reservation payment
+      description: Creates a payment session and returns its checkout URL.
+      parameters: [{ $ref: '#/components/parameters/ReservationId' }]
       responses:
-        '200':
-          description: Payment result
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Payment'
-
+        '200': { description: Payment session created, content: { application/json: { schema: { $ref: '#/components/schemas/ReservationPaymentInitResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /reservations/{reservationId}/cancel:
+    post:
+      tags: [Reservations]
+      summary: Cancel a confirmed reservation and refund its payment
+      description: Only CONFIRMED reservations can be cancelled. The full refund is returned automatically to the original payment card through Stripe. No card details are sent to this endpoint.
+      parameters: [{ $ref: '#/components/parameters/ReservationId' }]
+      responses:
+        '200': { description: Reservation cancelled and refund submitted; final refund status is confirmed by webhook, content: { application/json: { schema: { $ref: '#/components/schemas/ReservationCancellationResponse' } } } }
+        '400': { description: Reservation is not confirmed or has no successful payment }
+        '403': { description: Reservation belongs to another user }
+        '404': { description: Reservation was not found }
+        '502': { description: Stripe refund failed }
+  /webhook/payment:
+    post:
+      tags: [Webhooks]
+      summary: Process a Stripe payment webhook
+      description: Verifies the Stripe signature and captures the payment event. Called by Stripe and does not use bearer authentication.
+      security: []
+      parameters: [{ name: Stripe-Signature, in: header, required: true, schema: { type: string } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+      responses:
+        '204': { description: Payment event accepted }
+        '400': { description: Invalid Stripe signature or payload }
 components:
   securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
   parameters:
-    AreaId:
-      name: areaId
-      in: path
-      required: true
-      schema: { type: integer, format: int32 }
-    ReservationId:
-      name: reservationId
-      in: path
-      required: true
-      schema: { type: integer, format: int32 }
+    FacilityId: { name: facilityId, in: path, required: true, schema: { type: integer, format: int32 } }
+    ReservationId: { name: reservationId, in: path, required: true, schema: { type: integer, format: int32 } }
   responses:
-    Unauthorized:
-      description: Authentication is required or the JWT is invalid
-    ValidationError:
-      description: Request validation failed
+    Unauthorized: { description: Authentication is required or the JWT is invalid. }
+    ValidationError: { description: Request validation failed. }
   schemas:
     LoginRequest:
       type: object
       required: [username, password]
-      properties:
-        username: { type: string, example: alex }
-        password: { type: string, format: password, example: change-me }
+      properties: { username: { type: string, example: alex }, password: { type: string, format: password, example: change-me } }
     RegisteredUserRequest:
       type: object
       required: [fname, lname, email, username, password]
-      properties:
-        fname: { type: string, example: Alex }
-        lname: { type: string, example: Georgiou }
-        email: { type: string, format: email, example: alex@example.com }
-        username: { type: string, example: alex }
-        password: { type: string, format: password, example: change-me }
+      properties: { fname: { type: string }, lname: { type: string }, email: { type: string, format: email }, username: { type: string }, password: { type: string, format: password } }
     RegisteredUser:
       type: object
-      properties:
-        id: { type: integer, format: int32 }
-        fname: { type: string }
-        lname: { type: string }
-        email: { type: string, format: email }
-        username: { type: string }
+      properties: { id: { type: integer }, fname: { type: string }, lname: { type: string }, email: { type: string, format: email }, username: { type: string } }
+    CurrentUser:
+      type: object
+      properties: { id: { type: integer }, username: { type: string }, email: { type: string, format: email }, fname: { type: string }, lname: { type: string }, role: { type: string, example: USER } }
     AreaRequest:
       type: object
       required: [name]
-      properties:
-        name: { type: string, example: Athens }
+      properties: { name: { type: string, example: Athens } }
     Area:
-      allOf:
-        - $ref: '#/components/schemas/AreaRequest'
-        - type: object
-          properties:
-            id: { type: integer, format: int32 }
+      allOf: [{ $ref: '#/components/schemas/AreaRequest' }, { type: object, properties: { id: { type: integer } } }]
     ParkingSpotRequest:
       type: object
       required: [name]
-      properties:
-        name: { type: string, example: A-01 }
+      properties: { name: { type: string, example: A-01 } }
     ParkingFacilityRequest:
       type: object
-      required: [name, telephone, email, areaId]
+      required: [name, telephone, email, latitude, longitude, hourlyRate, areaId]
       properties:
-        name: { type: string, example: Central Parking }
-        telephone: { type: string, example: '+30 210 0000000' }
-        email: { type: string, format: email, example: info@central-parking.example }
-        areaId: { type: integer, format: int32, example: 1 }
-        parkingSpots:
-          type: array
-          items: { $ref: '#/components/schemas/ParkingSpotRequest' }
+        name: { type: string }
+        telephone: { type: string }
+        email: { type: string, format: email }
+        latitude: { type: number, format: double }
+        longitude: { type: number, format: double }
+        hourlyRate: { type: number, format: double, minimum: 0 }
+        areaId: { type: integer }
+        parkingSpots: { type: array, items: { $ref: '#/components/schemas/ParkingSpotRequest' } }
     ParkingFacility:
-      allOf:
-        - $ref: '#/components/schemas/ParkingFacilityRequest'
-        - type: object
-          properties:
-            id: { type: integer, format: int32 }
-            parkingSpots:
-              type: array
-              items: { $ref: '#/components/schemas/ParkingSpot' }
-    ParkingSpot:
       type: object
       properties:
-        id: { type: integer, format: int32 }
+        id: { type: integer }
         name: { type: string }
+        imageUrl: { type: string, nullable: true }
+        telephone: { type: string }
+        email: { type: string, format: email }
+        areaId: { type: integer }
+        areaName: { type: string }
+        latitude: { type: number, format: double }
+        longitude: { type: number, format: double }
+        hourlyRate: { type: number, format: double }
+        parkingSpots: { type: array, items: { $ref: '#/components/schemas/ParkingSpot' } }
+    ParkingSpot:
+      type: object
+      properties: { id: { type: integer }, name: { type: string } }
     VehicleRequest:
       type: object
       required: [licensePlate]
-      properties:
-        licensePlate: { type: string, example: ABC-1234 }
+      properties: { licensePlate: { type: string, example: ABC-1234 } }
     Vehicle:
-      allOf:
-        - $ref: '#/components/schemas/VehicleRequest'
-        - type: object
-          properties:
-            id: { type: integer, format: int32 }
+      allOf: [{ $ref: '#/components/schemas/VehicleRequest' }, { type: object, properties: { id: { type: integer } } }]
     ReservationRequest:
       type: object
       required: [startDateTime, endDateTime, vehicle_id, parkingSpot_id]
-      properties:
-        startDateTime: { type: string, format: date-time, example: '2026-11-15T09:00:00' }
-        endDateTime: { type: string, format: date-time, example: '2026-11-15T12:00:00' }
-        vehicle_id: { type: integer, format: int32, example: 1 }
-        parkingSpot_id: { type: integer, format: int32, example: 1 }
+      properties: { startDateTime: { type: string, format: date-time, example: '2026-11-15T09:00:00' }, endDateTime: { type: string, format: date-time, example: '2026-11-15T12:00:00' }, vehicle_id: { type: integer, format: int32 }, parkingSpot_id: { type: integer, format: int32 } }
     Reservation:
-      allOf:
-        - $ref: '#/components/schemas/ReservationRequest'
-        - type: object
-          properties:
-            id: { type: integer, format: int32 }
-    PaymentRequest:
       type: object
-      description: Placeholder for the future payment-provider request.
-      properties:
-        paymentMethodToken: { type: string, example: pm_example }
-    Payment:
+      properties: { id: { type: integer }, startDateTime: { type: string, format: date-time }, endDateTime: { type: string, format: date-time }, totalPrice: { type: number }, reservationStatus: { type: string }, facilityName: { type: string }, facilityImageUrl: { type: string, nullable: true } }
+    ReservationPaymentInitResponse:
       type: object
+      properties: { sessionUrl: { type: string, format: uri } }
+    ReservationCancellationResponse:
+      type: object
+      required: [reservationId, reservationStatus, paymentStatus, refundAmount]
       properties:
-        id: { type: integer, format: int32 }
-        amount: { type: number, format: double, minimum: 0 }
-        status: { type: string, enum: [Pending, Succeeded, Failed, Refunded] }
+        reservationId: { type: integer, format: int32 }
+        reservationStatus: { type: string, example: CANCELLED }
+        paymentStatus: { type: string, example: Refund_Pending }
+        refundAmount: { type: number, format: double, minimum: 0 }
