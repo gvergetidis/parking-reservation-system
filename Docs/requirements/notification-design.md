@@ -87,10 +87,8 @@ For development, a mail-capture service such as Mailtrap may be used to verify m
 This feature does not implement:
 
 - Actual vehicle exit detection
-- Overdue reservation detection
 - Additional fee calculation
 - Additional payment collection
-- Automatic status changes to `Overdue`
 - SMS or push notifications
 
 These can be considered in a future implementation.

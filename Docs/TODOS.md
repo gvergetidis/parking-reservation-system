@@ -1,5 +1,4 @@
 
-7. Cahnge to orofo row col system
 14. make the active state
 
 2. Stong password requirement

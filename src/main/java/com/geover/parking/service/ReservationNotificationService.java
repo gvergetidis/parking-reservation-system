@@ -41,11 +41,33 @@ public class ReservationNotificationService {
 
     @Scheduled(fixedRate = 60_000)
     @Transactional
-    public void processReservationNotifications() {
+    public void processScheduledReservationTasks() {
         LocalDateTime now = LocalDateTime.now(timeZone);
-        log.info("Running reservation email notification check at {} ({})", now, timeZone);
+        log.info("Running scheduled reservation task at {} ({})", now, timeZone);
+        processStatusTransitions(now);
         processStartReminders(now);
         processEndReminders(now);
+    }
+
+    private void processStatusTransitions(LocalDateTime now) {
+        List<Reservation> confirmedReservations = reservationRepository
+                .findByReservationStatusAndStartDateTimeLessThanEqual(ReservationStatus.Confirmed, now);
+        for (Reservation reservation : confirmedReservations) {
+            reservation.setReservationStatus(ReservationStatus.Active);
+        }
+
+        List<Reservation> activeReservations = reservationRepository
+                .findByReservationStatusAndEndDateTimeLessThanEqual(ReservationStatus.Active, now);
+        for (Reservation reservation : activeReservations) {
+            reservation.setReservationStatus(ReservationStatus.Completed);
+        }
+
+        if (!confirmedReservations.isEmpty() || !activeReservations.isEmpty()) {
+            reservationRepository.saveAll(confirmedReservations);
+            reservationRepository.saveAll(activeReservations);
+            log.info("Updated reservation statuses: {} confirmed to active, {} active to completed",
+                    confirmedReservations.size(), activeReservations.size());
+        }
     }
 
     private void processStartReminders(LocalDateTime now) {

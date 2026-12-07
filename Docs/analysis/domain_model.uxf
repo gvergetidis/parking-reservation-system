@@ -71,8 +71,8 @@ ReservationStatus
 Pending Payment
 Confirmed
 Cancelled
+Expired
 Active
-Overdue
 Completed</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>444</x><y>180</y><w>84</w><h>60</h></coordinates><panel_attributes>Payment
 --
 id: Integer

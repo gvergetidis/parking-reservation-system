@@ -290,12 +290,11 @@ public class ReservationService {
                 log.error("Failed payment intent has no reservation metadata: {}", paymentIntent.getId());
                 return;
             }
-            // Find the payment by reservation ID and update its status to Failed
+            // Record the failed attempt, but keep the reservation pending while its
+            // hold is still valid so the user can retry payment.
             Payment payment = paymentRepository.findByReservationId(Integer.valueOf(reservationId)).orElseThrow(() -> new RuntimeException("Payment not found for reservation Id: " + reservationId));
             payment.setStatus(PaymentStatus.Failed);
             paymentRepository.save(payment);
-            payment.getReservation().setReservationStatus(ReservationStatus.Expired);
-            reservationRepository.save(payment.getReservation());
 
             log.info("Payment failed for Reservation Id: {}", reservationId);
         }
