@@ -197,13 +197,19 @@ function Detail({ label, value, valueClass = "text-[#344054]" }) {
 
 export function PaymentFailure() {
   return (
-    <main>
-      <h1>Payment was not completed</h1>
-      <p>You can return to your reservations and try again.</p>
-
-      <Link to="/reservations">
-        Back to reservations
-      </Link>
+    <main className="min-h-screen bg-[#f6f7f9] px-5 py-10 sm:px-8 sm:py-16">
+      <div className="mx-auto max-w-3xl">
+        <div className="text-center">
+          <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#fff1eb] text-3xl text-[#c6532b] shadow-sm">!</div>
+          <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-[#e46738]">Payment not completed</p>
+          <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-[#172033] sm:text-5xl">Your reservation is still waiting</h1>
+          <p className="mx-auto mt-4 max-w-xl leading-7 text-[#667085]">We couldn’t complete the payment this time. Your reservation may still be held, so you can return to your reservations and try again with a new payment.</p>
+        </div>
+        <section className="mt-10 overflow-hidden rounded-3xl border border-[#e7e9ee] bg-white p-6 shadow-[0_18px_50px_rgba(23,32,51,0.08)] sm:p-8">
+          <div className="flex gap-4 rounded-2xl bg-[#fff8f4] p-5"><div className="mt-0.5 text-xl text-[#e46738]">↻</div><div><h2 className="font-display text-xl font-bold text-[#172033]">No charge was made</h2><p className="mt-2 text-sm leading-6 text-[#667085]">Your card was not charged for this attempt. Select “Pay now” beside the pending reservation to create a fresh checkout session.</p></div></div>
+        </section>
+        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row"><Link to="/reservations" className="rounded-xl bg-[#f27d4b] px-6 py-3 text-center text-sm font-bold text-white shadow-lg shadow-[#f27d4b]/20 transition hover:bg-[#e46738]">Try payment again</Link><Link to="/dashboard" className="rounded-xl border border-[#d8dde6] bg-white px-6 py-3 text-center text-sm font-bold text-[#344054] transition hover:border-[#f27d4b] hover:text-[#e46738]">Back to dashboard</Link></div>
+      </div>
     </main>
   );
 }

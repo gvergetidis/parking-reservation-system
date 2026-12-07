@@ -233,7 +233,7 @@ The valid combination is more important than either status alone. For example, `
 
 The current code creates the reservation before payment, which is necessary to obtain a reservation ID and hold the spot. Therefore, the practical rule is “payment is required before confirmation,” rather than “payment is required before any reservation row exists.”
 
-The current implementation uses `Pending_Payment`, `Confirmed`, `Cancelled`, and `Expired` in this flow. `Active`, `Overdue`, and `Completed` exist in the enum but their scheduled transitions are not implemented yet.
+The current implementation uses `Pending_Payment`, `Confirmed`, `Cancelled`, and `Expired` in this flow. `Active` and `Completed` are used by the scheduled reservation transitions.
 
 The OpenAPI contract exposes the following payment-related operations:
 

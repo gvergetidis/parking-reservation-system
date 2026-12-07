@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Parkly app icon</title>
+  <desc id="desc">A white letter P and a white car on a rounded square blue-to-cyan gradient background.</desc>
+  <defs>
+    <linearGradient id="parklyBlue" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#0875C9"/>
+      <stop offset="1" stop-color="#08C6E8"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="28" y="28" width="456" height="456" rx="104" fill="url(#parklyBlue)"/>
+
+  <!-- Parking symbol -->
+  <path d="M170 112h116c68 0 108 39 108 101s-40 101-108 101h-42v82h-74V112zm74 66v70h39c25 0 39-12 39-35s-14-35-39-35h-39z"
+        fill="#FFFFFF"/>
+
+  <!-- Car silhouette -->
+  <g fill="#FFFFFF">
+    <path d="M126 337l18-48c6-16 20-26 37-26h150c17 0 31 10 37 26l18 48 10 9v61c0 9-7 16-16 16h-13c-9 0-16-7-16-16v-8H161v8c0 9-7 16-16 16h-13c-9 0-16-7-16-16v-61l10-9z"/>
+    <path d="M167 303l10-27c2-6 7-9 14-9h130c7 0 12 3 14 9l10 27H167z" fill="url(#parklyBlue)"/>
+    <path d="M143 342h43c9 0 16 7 16 16v4h-42c-10 0-17-7-17-16v-4zM326 362v-4c0-9 7-16 16-16h43v4c0 9-7 16-17 16h-42z"
+          fill="url(#parklyBlue)"/>
+  </g>
+</svg>

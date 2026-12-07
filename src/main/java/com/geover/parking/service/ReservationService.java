@@ -132,7 +132,8 @@ public class ReservationService {
             throw new IllegalStateException("Only confirmed reservations can be cancelled");
         }
 
-        Payment payment = paymentRepository.findByReservationId(reservationId).orElseThrow(() -> new IllegalStateException("Payment not found for reservation"));
+        Payment payment = paymentRepository.findFirstByReservationIdAndStatusOrderByIdDesc(reservationId, PaymentStatus.Succeeded)
+                .orElseThrow(() -> new IllegalStateException("Payment not found for reservation"));
 
         if (payment.getStatus() != PaymentStatus.Succeeded) {
             throw new IllegalStateException("Only successfully paid reservations can be refunded");
@@ -292,7 +293,9 @@ public class ReservationService {
             }
             // Record the failed attempt, but keep the reservation pending while its
             // hold is still valid so the user can retry payment.
-            Payment payment = paymentRepository.findByReservationId(Integer.valueOf(reservationId)).orElseThrow(() -> new RuntimeException("Payment not found for reservation Id: " + reservationId));
+            Payment payment = paymentRepository.findAllByReservationIdOrderByIdDesc(Integer.valueOf(reservationId)).stream()
+                    .findFirst()
+                    .orElseThrow(() -> new RuntimeException("Payment not found for reservation Id: " + reservationId));
             payment.setStatus(PaymentStatus.Failed);
             paymentRepository.save(payment);
 

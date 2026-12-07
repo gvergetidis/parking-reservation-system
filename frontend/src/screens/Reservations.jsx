@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { getReservations } from "../api";
+import { getReservations, startReservationPayment } from "../api";
 import { Logo } from "../components/shared";
 
 function formatDateTime(value) {
@@ -25,6 +25,21 @@ export function Reservations({ onBack, onLogout, onCancel, onDetails }) {
   const [reservations, setReservations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [payingId, setPayingId] = useState(null);
+  const [paymentError, setPaymentError] = useState("");
+
+  async function retryPayment(reservationId) {
+    setPayingId(reservationId);
+    setPaymentError("");
+    try {
+      const payment = await startReservationPayment(reservationId);
+      if (!payment?.sessionUrl) throw new Error("The server did not return a payment checkout URL.");
+      window.location.assign(payment.sessionUrl);
+    } catch (requestError) {
+      setPaymentError(requestError.message || "Could not start payment. Please try again.");
+      setPayingId(null);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -57,6 +72,7 @@ export function Reservations({ onBack, onLogout, onCancel, onDetails }) {
 
         {loading && <p className="mt-10 text-[#667085]">Loading your reservations…</p>}
         {error && <p className="mt-10 rounded-2xl bg-[#fff1eb] p-5 text-sm text-[#c6532b]">Could not load reservations: {error}</p>}
+        {paymentError && <p className="mt-6 rounded-2xl bg-[#fff1eb] p-5 text-sm text-[#c6532b]">Could not start payment: {paymentError}</p>}
         {!loading && !error && reservations.length === 0 && (
           <section className="mt-10 rounded-3xl border border-dashed border-[#d8dde6] bg-white p-10 text-center">
             <h2 className="font-display text-2xl font-bold text-[#172033]">No reservations yet</h2>
@@ -84,6 +100,7 @@ export function Reservations({ onBack, onLogout, onCancel, onDetails }) {
                 <div className="mt-5 border-t border-[#eef0f3] pt-4 sm:mt-0 sm:border-0 sm:pt-0 sm:text-right">
                   <p className="text-xs font-bold uppercase tracking-wide text-[#98a2b3]">Total</p>
                   <p className="mt-1 text-2xl font-bold text-[#172033]">€{Number(reservation.totalPrice ?? 0).toFixed(2)}</p>
+                  {reservation.reservationStatus === "Pending_Payment" && <button onClick={() => retryPayment(reservation.id)} disabled={payingId === reservation.id} className="mt-3 rounded-xl bg-[#f27d4b] px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-[#e46738] disabled:cursor-not-allowed disabled:opacity-60">{payingId === reservation.id ? "Creating payment…" : "Create new payment"}</button>}
                   {reservation.reservationStatus === "Confirmed" && <button onClick={() => onCancel(reservation)} className="mt-3 rounded-xl border border-[#e46738] px-4 py-2 text-sm font-bold text-[#e46738] hover:bg-[#fff8f4]">Cancel reservation</button>}
                 </div>
                 </div>

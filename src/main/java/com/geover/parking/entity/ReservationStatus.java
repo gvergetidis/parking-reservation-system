@@ -6,6 +6,5 @@ public enum ReservationStatus {
     Cancelled,
     Expired,
     Active,
-    Overdue,
     Completed 
 }

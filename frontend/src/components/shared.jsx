@@ -24,9 +24,11 @@ export function similarAreas(query, areaList) {
 export function Logo() {
   return (
     <div className="flex items-center gap-2.5">
-      <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#172033] text-lg text-white">
-        P
-      </span>
+      <img
+        src="/icons/parkly-app-icon.svg"
+        alt="Parkly"
+        className="h-9 w-9 rounded-xl"
+      />
       <span className="font-display text-xl font-bold tracking-tight text-[#172033]">
         parkly
       </span>
