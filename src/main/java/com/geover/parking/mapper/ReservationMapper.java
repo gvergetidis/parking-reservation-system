@@ -26,6 +26,10 @@ public interface ReservationMapper {
 
     @Mapping(target = "facilityName", source = "parkingSpot.parkingFacility.name")
     @Mapping(target = "facilityImageUrl", source = "parkingSpot.parkingFacility.imageUrl")
+    @Mapping(target = "vehicleLicensePlate", source = "vehicle.licensePlate")
+    @Mapping(target = "parkingSpotName", source = "parkingSpot.name")
+    @Mapping(target = "hourlyRate", source = "parkingSpot.parkingFacility.hourlyRate")
+    @Mapping(target = "numberOfHours", expression = "java(reservation.getNumberOfHours())")
     // @Mapping(target = "reservationStatus", source = "reservationStatus")
     ReservationResponse toResponse(Reservation reservation);
 }

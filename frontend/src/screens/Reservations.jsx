@@ -21,7 +21,7 @@ function statusClass(status) {
   return "bg-[#fff8e6] text-[#9a6b00]";
 }
 
-export function Reservations({ onBack, onLogout, onCancel }) {
+export function Reservations({ onBack, onLogout, onCancel, onDetails }) {
   const [reservations, setReservations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -77,8 +77,9 @@ export function Reservations({ onBack, onLogout, onCancel }) {
                     <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#e46738]">Reservation #{reservation.id}</p>
                     <span className={`rounded-full px-3 py-1 text-xs font-bold ${statusClass(reservation.reservationStatus)}`}>{statusLabel(reservation.reservationStatus)}</span>
                   </div>
-                  <h2 className="mt-2 font-display text-xl font-bold text-[#172033]">{reservation.facilityName || "Parking reservation"}</h2>
+                  <button onClick={() => onDetails(reservation)} className="mt-2 text-left font-display text-xl font-bold text-[#172033] hover:text-[#e46738]">{reservation.facilityName || "Parking reservation"}</button>
                   <p className="mt-1 text-sm text-[#667085]">{formatDateTime(reservation.startDateTime)} – {formatDateTime(reservation.endDateTime)}</p>
+                  <button onClick={() => onDetails(reservation)} className="mt-4 rounded-xl bg-[#f27d4b] px-4 py-2 text-sm font-bold text-white hover:bg-[#e46738]">View details</button>
                 </div>
                 <div className="mt-5 border-t border-[#eef0f3] pt-4 sm:mt-0 sm:border-0 sm:pt-0 sm:text-right">
                   <p className="text-xs font-bold uppercase tracking-wide text-[#98a2b3]">Total</p>

@@ -2,6 +2,8 @@ package com.geover.parking.service;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -19,17 +21,22 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class ReservationNotificationService {
 
+    private static final DateTimeFormatter EMAIL_DATE_TIME = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy 'at' HH:mm", Locale.ENGLISH);
+
     private final ReservationRepository reservationRepository;
     private final EmailService emailService;
     private final ZoneId timeZone;
+    private final String frontendUrl;
 
     public ReservationNotificationService(
             ReservationRepository reservationRepository,
             EmailService emailService,
-            @Value("${app.time-zone:Europe/Athens}") String timeZone) {
+            @Value("${app.time-zone:Europe/Athens}") String timeZone,
+            @Value("${frontend.url:http://localhost:5173}") String frontendUrl) {
         this.reservationRepository = reservationRepository;
         this.emailService = emailService;
         this.timeZone = ZoneId.of(timeZone);
+        this.frontendUrl = frontendUrl;
     }
 
     @Scheduled(fixedRate = 60_000)
@@ -59,7 +66,6 @@ public class ReservationNotificationService {
                             reservation.getId(), reservation.getStartDateTime(), now);
                 }
 
-                        reservation.getId(), reminderTime, now, reservation.getStartDateTime());
                 continue;
             }
 
@@ -70,7 +76,8 @@ public class ReservationNotificationService {
                 emailService.sendEmail(
                         reservation.getRegistredUser().getEmail(),
                         "Reminder: Your parking reservation starts in 1 hour",
-                        buildStartReminder(reservation));
+                        buildStartReminder(reservation),
+                        buildStartReminderHtml(reservation));
 
                 reservation.setStartReminderSent(true);
                 reservationRepository.save(reservation);
@@ -100,7 +107,8 @@ public class ReservationNotificationService {
                 emailService.sendEmail(
                         reservation.getRegistredUser().getEmail(),
                         "Your parking reservation ends in 30 minutes",
-                        buildEndReminder(reservation));
+                        buildEndReminder(reservation),
+                        buildEndReminderHtml(reservation));
 
                 reservation.setEndReminderSent(true);
                 reservationRepository.save(reservation);
@@ -156,5 +164,45 @@ public class ReservationNotificationService {
                 reservation.getParkingSpot().getName(),
                 reservation.getEndDateTime(),
                 reservation.getParkingSpot().getParkingFacility().getHourlyRate());
+    }
+
+    private String reservationLink(Reservation reservation) {
+        return frontendUrl.replaceAll("/$", "") + "/login?redirect=" + java.net.URLEncoder.encode("/reservations/" + reservation.getId(), java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    private String buildStartReminderHtml(Reservation reservation) {
+        return buildHtml(reservation, "Your reservation starts in 1 hour", "Please arrive on time to use your reserved parking spot.", reservationLink(reservation));
+    }
+
+    private String buildEndReminderHtml(Reservation reservation) {
+        return buildHtml(reservation, "Your reservation ends in 30 minutes", "Please retrieve your vehicle before the reservation ends. Staying beyond the reserved period may result in additional charges.", reservationLink(reservation));
+    }
+
+    private String buildHtml(Reservation reservation, String title, String message, String link) {
+        String firstName = escape(reservation.getRegistredUser().getFname());
+        String facility = escape(reservation.getParkingSpot().getParkingFacility().getName());
+        String spot = escape(reservation.getParkingSpot().getName());
+        String start = escape(reservation.getStartDateTime().format(EMAIL_DATE_TIME));
+        String end = escape(reservation.getEndDateTime().format(EMAIL_DATE_TIME));
+        String total = escape(String.format(Locale.ENGLISH, "%.2f", reservation.getTotalPrice()));
+        return """
+                <!doctype html>
+                <html>
+                <body style="margin:0;background:#f6f7f9;font-family:Arial,sans-serif;color:#172033">
+                <div style="max-width:620px;margin:32px auto;background:#fff;border:1px solid #e7e9ee;border-radius:16px;overflow:hidden">
+                  <div style="background:#172033;padding:24px 32px;color:#fff;font-size:22px;font-weight:700">parkly</div>
+                  <div style="padding:32px"><div style="color:#e46738;font-size:12px;font-weight:700;letter-spacing:2px">RESERVATION REMINDER</div>
+                  <h1 style="font-size:28px;margin:12px 0 8px">%s</h1><p style="color:#667085;font-size:16px;line-height:1.6">Hi %s, %s</p>
+                  <div style="background:#fff8f4;border-radius:12px;padding:20px;margin:24px 0;line-height:1.8"><b>%s</b><br>Parking spot: %s<br>Start: %s<br>End: %s<br>Total: €%s</div>
+                  <a href="%s" style="display:inline-block;background:#f27d4b;color:#fff;text-decoration:none;padding:14px 22px;border-radius:10px;font-weight:700">View reservation</a>
+                  <p style="color:#98a2b3;font-size:12px;line-height:1.5;margin-top:28px">You may need to sign in before viewing your reservation. This email was sent by Parkly.</p></div>
+                </div>
+                </body>
+                </html>
+                """.formatted(title, firstName, message, facility, spot, start, end, total, link);
+    }
+
+    private String escape(String value) {
+        return value == null ? "" : value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
     }
 }

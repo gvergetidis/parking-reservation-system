@@ -46,8 +46,12 @@ public class EmailService {
     }
 
     public void sendEmail(String recipient, String subject, String body) {
+        sendEmail(recipient, subject, body, null);
+    }
+
+    public void sendEmail(String recipient, String subject, String textBody, String htmlBody) {
         log.info("Email send requested: recipient={}, subject={}, bodyLength={}",
-                recipient, subject, body == null ? 0 : body.length());
+                recipient, subject, textBody == null ? 0 : textBody.length());
         if (mailtrapClient == null) {
             log.error("Email send skipped: Mailtrap client is not configured. Check MAILTRAP_TOKEN.");
             throw new IllegalStateException("MAILTRAP_TOKEN must be configured before sending email");
@@ -57,7 +61,8 @@ public class EmailService {
                 .from(new Address(fromAddress))
                 .to(List.of(new Address(recipient)))
                 .subject(subject)
-                .text(body)
+                .text(textBody)
+                .html(htmlBody)
                 .build();
 
         try {
