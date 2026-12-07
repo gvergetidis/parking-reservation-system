@@ -1,7 +1,7 @@
 import React from "react";
 
-export const inputClassName = "h-12 w-full rounded-xl border border-[#d8dde6] bg-white px-4 text-[15px] outline-none transition placeholder:text-[#98a2b3] focus:border-[#f27d4b] focus:ring-4 focus:ring-[#f27d4b]/10";
-export const buttonClassName = "h-12 w-full rounded-xl bg-[#f27d4b] font-bold text-white shadow-lg shadow-[#f27d4b]/20 transition hover:bg-[#e46738]";
+export const inputClassName = "h-13 w-full rounded-xl border border-[#d6e0ea] bg-white px-4 text-[15px] text-[#10233f] outline-none transition placeholder:text-[#94a8bc] focus:border-[#1677ff] focus:ring-4 focus:ring-[#22c7e8]/20";
+export const buttonClassName = "h-13 w-full rounded-xl bg-[#1677ff] font-bold text-white shadow-lg shadow-[#1677ff]/20 transition hover:bg-[#0f63d8] focus:outline-none focus:ring-4 focus:ring-[#22c7e8]/25 disabled:cursor-not-allowed disabled:opacity-70";
 
 export const recentReservations = [
   { facility: "Central Square Parking", area: "Downtown", date: "18 Nov 2026", time: "09:00 - 12:00", spot: "A-24" },
@@ -27,9 +27,9 @@ export function Logo() {
       <img
         src="/icons/parkly-app-icon.svg"
         alt="Parkly"
-        className="h-9 w-9 rounded-xl"
+        className="h-12 w-12 rounded-2xl shadow-lg shadow-[#22c7e8]/20"
       />
-      <span className="font-display text-xl font-bold tracking-tight text-[#172033]">
+      <span className="font-display text-2xl font-bold tracking-tight text-[#172033]">
         parkly
       </span>
     </div>
@@ -39,7 +39,7 @@ export function Logo() {
 export function Field({ label, type = "text", placeholder, name, required = true }) {
   return (
     <label className="block">
-      <span className="mb-2 block text-sm font-semibold text-[#344054]">
+      <span className="mb-2 block text-sm font-semibold text-[#213b59]">
         {label}
       </span>
       <input
@@ -55,38 +55,46 @@ export function Field({ label, type = "text", placeholder, name, required = true
 
 export function AuthLayout({ eyebrow, title, subtitle, children }) {
   return (
-    <main className="min-h-screen lg:grid lg:grid-cols-[43%_57%]">
-      <section className="relative hidden overflow-hidden bg-[#172033] p-12 text-white lg:flex lg:flex-col lg:justify-between xl:p-16">
-        <div className="absolute -right-36 -top-36 h-[500px] w-[500px] rounded-full border-[55px] border-[#f27d4b]/20" />
+    <main className="min-h-screen bg-[#f5f9fc] lg:grid lg:grid-cols-[40%_60%]">
+      <section className="relative hidden min-h-screen overflow-hidden bg-[#0b1f3a] p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-16">
         <Logo />
-        <div className="relative max-w-md pb-8">
-          <p className="mb-5 text-sm font-bold uppercase tracking-[0.2em] text-[#f8a078]">
-            Parking, simplified
-          </p>
-          <h2 className="font-display text-5xl font-bold leading-[1.08] tracking-tight">
-            Your spot is waiting.
+        <div className="relative z-10 max-w-lg pb-8">
+          <h2 className="font-display text-5xl font-bold leading-[1.05] tracking-tight xl:text-6xl">
+            Find your spot.
+            <span className="mt-1 block text-[#52d7eb]">Keep moving.</span>
           </h2>
-          <p className="mt-6 text-lg leading-8 text-[#b9c1ce]">
-            Book a convenient parking space in seconds and spend less time
-            looking for one.
+          <p className="mt-6 max-w-md text-lg leading-8 text-[#b8c9dc]">
+            Find, reserve, and manage your parking spot in just a few clicks.
           </p>
+          <div className="mt-8 grid max-w-md grid-cols-3 gap-3">
+            {[
+              ["01", "Find faster"],
+              ["02", "Reserve ahead"],
+              ["03", "Stay in control"],
+            ].map(([number, label]) => (
+              <div key={number} className="border-l border-[#22c7e8]/35 pl-3">
+                <p className="text-xs font-bold text-[#52d7eb]">{number}</p>
+                <p className="mt-1 text-sm text-[#d7e4f0]">{label}</p>
+              </div>
+            ))}
+          </div>
         </div>
-        <p className="relative text-sm text-[#98a2b3]">
-          2026 Parkly. Parking made simple.
+        <p className="relative text-sm text-[#8da5bf]">
+          © 2026 Parkly. Parking made simple.
         </p>
       </section>
-      <section className="flex min-h-screen items-center justify-center px-6 py-10 sm:px-12">
-        <div className="w-full max-w-[470px]">
-          <div className="mb-8 lg:hidden">
+      <section className="flex min-h-screen items-center justify-center px-6 py-10 sm:px-12 lg:px-16">
+        <div className="w-full max-w-[440px]">
+          <div className="mb-10 lg:hidden">
             <Logo />
           </div>
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#e46738]">
+          <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#1677ff]">
             {eyebrow}
           </p>
-          <h1 className="font-display text-3xl font-bold tracking-tight text-[#172033] sm:text-4xl">
+          <h1 className="font-display text-3xl font-bold tracking-tight text-[#10233f] sm:text-4xl">
             {title}
           </h1>
-          <p className="mt-3 text-[15px] text-[#667085]">{subtitle}</p>
+          <p className="mt-3 text-[15px] text-[#647b95]">{subtitle}</p>
           {children}
         </div>
       </section>

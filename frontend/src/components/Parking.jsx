@@ -86,13 +86,14 @@ export function ParkingMap({ facilities, searchParams = "" }) {
 export function ParkingCard({ parking }) {
   const isAvailable = parking.spaces > 0;
   const isAlmostFull = isAvailable && parking.spaces / Math.max(parking.capacity ?? parking.spaces, 1) <= 0.25;
+  const detailsUrl = `/facilities/${parking.id}?date=${parking.date ?? ""}&from=${parking.from ?? "09:00"}&to=${parking.to ?? "12:00"}`;
   return (
-    <article className="rounded-2xl border border-[#e7e9ee] bg-white p-5 shadow-sm">
+    <Link to={detailsUrl} aria-label={`View details for ${parking.name}`} className="group block rounded-2xl border border-[#dfe8f1] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#8bdfee] hover:shadow-lg hover:shadow-[#1677ff]/10 focus:outline-none focus:ring-4 focus:ring-[#22c7e8]/20">
       {parking.imageUrl ? <img src={parking.imageUrl} alt={`${parking.name} parking facility`} className="mb-4 h-36 w-full rounded-xl object-cover" /> : null}
       <div className="min-w-0">
           <div className="flex justify-between gap-2">
             <div>
-              <h3 className="font-display font-bold text-[#172033]">
+              <h3 className="font-display font-bold text-[#10233f] group-hover:text-[#1677ff]">
                 {parking.name}
               </h3>
               <p className="mt-1 text-sm text-[#667085]">{parking.address}</p>
@@ -104,23 +105,14 @@ export function ParkingCard({ parking }) {
           <div className="mt-4 flex items-center justify-between">
             <span
               className={`rounded-full px-2.5 py-1 text-xs font-bold ${
-                !isAvailable ? "bg-red-50 text-red-700" : isAlmostFull ? "bg-orange-50 text-orange-700" : "bg-green-50 text-green-700"
+                !isAvailable ? "bg-red-50 text-red-700" : isAlmostFull ? "bg-amber-50 text-amber-700" : "bg-[#e8f8fc] text-[#087f9d]"
               }`}
             >
               {!isAvailable ? "FULL" : isAlmostFull ? `${parking.spaces} spaces available · Almost full` : `${parking.spaces} spaces available`}
             </span>
-            <button
-              disabled={!isAvailable}
-              className="text-sm font-bold text-[#e46738] disabled:text-[#98a2b3]"
-            >
-              {isAvailable ? "View spaces" : "Unavailable"}
-            </button>
-              <Link to={`/facilities/${parking.id}?date=${parking.date ?? ""}&from=${parking.from ?? "09:00"}&to=${parking.to ?? "12:00"}`} className="text-sm font-bold text-[#e46738]">
-              View details
-            </Link>
           </div>
         </div>
-    </article>
+    </Link>
   );
 }
 

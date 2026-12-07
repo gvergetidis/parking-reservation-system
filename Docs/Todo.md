@@ -1,6 +1,3 @@
-
-14. make the active state
-
 2. Stong password requirement
 3. Reset password 
 

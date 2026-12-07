@@ -48,8 +48,8 @@ export function AdminPage({ areas, onAddArea, onAddFacility, onBack, onLogout })
     }
   }
   return (
-    <main className="min-h-screen bg-[#f6f7f9]">
-      <header className="border-b border-[#e7e9ee] bg-white">
+    <main className="min-h-screen bg-[#eef5fa]">
+      <header className="border-b border-[#dfe8f1] bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
           <Logo />
           <div className="flex items-center gap-5">
@@ -273,7 +273,7 @@ export function AdminManagement({ onAddArea, onAddFacility, onUploadFacilityImag
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
           <Logo />
           <div className="flex gap-4">
-            <button onClick={onBack} className="text-sm font-bold text-[#e46738]">
+            <button onClick={onBack} className="text-sm font-bold text-[#1677ff]">
               Back to dashboard
             </button>
             <button
@@ -298,7 +298,7 @@ export function AdminManagement({ onAddArea, onAddFacility, onUploadFacilityImag
               <h2 className="font-display text-2xl font-bold">Areas</h2>
               <button
                 onClick={() => setModal("area")}
-                className="rounded-xl bg-[#f27d4b] px-4 py-2 text-sm font-bold text-white"
+                className="rounded-xl bg-[#1677ff] px-4 py-2 text-sm font-bold text-white shadow-lg shadow-[#1677ff]/20 hover:bg-[#0f63d8]"
               >
                 + Add area
               </button>
@@ -322,7 +322,7 @@ export function AdminManagement({ onAddArea, onAddFacility, onUploadFacilityImag
               </h2>
               <button
                 onClick={() => setModal("facility")}
-                className="rounded-xl bg-[#f27d4b] px-4 py-2 text-sm font-bold text-white"
+                className="rounded-xl bg-[#1677ff] px-4 py-2 text-sm font-bold text-white shadow-lg shadow-[#1677ff]/20 hover:bg-[#0f63d8]"
               >
                 + Add facility
               </button>
@@ -346,10 +346,10 @@ export function AdminManagement({ onAddArea, onAddFacility, onUploadFacilityImag
         </div>
       </div>
       {modal && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-[#172033]/50 px-6">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#eef5fa] px-4 py-6 sm:px-8 lg:px-12">
           <form
             onSubmit={submit}
-            className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl sm:p-8"
+            className="mx-auto w-full max-w-5xl rounded-3xl border border-[#dfe8f1] bg-white p-5 shadow-sm sm:p-8 lg:p-10"
           >
             <div className="flex items-center justify-between">
               <h2 className="font-display text-2xl font-bold">
@@ -358,7 +358,8 @@ export function AdminManagement({ onAddArea, onAddFacility, onUploadFacilityImag
               <button
                 type="button"
                 onClick={() => setModal(null)}
-                className="text-2xl text-[#667085]"
+                aria-label="Close modal"
+                className="text-[0px] text-[#526b86] transition hover:text-[#1677ff] after:text-2xl after:content-['×']"
               >
                 Ãƒâ€”
               </button>
@@ -388,7 +389,7 @@ export function AdminManagement({ onAddArea, onAddFacility, onUploadFacilityImag
                       ]}
                       zoom={13}
                       scrollWheelZoom
-                      className="h-56 w-full"
+                      className="h-44 w-full sm:h-52"
                     >
                       <TileLayer
                         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'

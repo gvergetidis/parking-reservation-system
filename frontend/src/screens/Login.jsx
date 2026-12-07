@@ -28,15 +28,9 @@ export function Login({ onRegister, onLogin }) {
       subtitle="Reserve your spot before you arrive."
     >
       <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
-        <Field
-          label="Username or email"
-          name="username"
-          placeholder="you@example.com"
-        />
+        <Field label="Username or email" name="username" placeholder="you@example.com" />
         <label className="block">
-          <span className="mb-2 block text-sm font-semibold text-[#344054]">
-            Password
-          </span>
+          <span className="mb-2 block text-sm font-semibold text-[#213b59]">Password</span>
           <div className="relative">
             <input
               className={`${inputClassName} pr-20`}
@@ -48,7 +42,8 @@ export function Login({ onRegister, onLogin }) {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#667085]"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#647b95] transition hover:text-[#1677ff]"
             >
               {showPassword ? "Hide" : "Show"}
             </button>
@@ -71,7 +66,7 @@ export function Login({ onRegister, onLogin }) {
         New to Parkly?{" "}
         <button
           onClick={onRegister}
-          className="font-bold text-[#e46738] hover:underline"
+          className="font-bold text-[#1677ff] hover:underline"
         >
           Create an account
         </button>
