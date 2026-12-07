@@ -27,9 +27,19 @@ public interface ReservationMapper {
     @Mapping(target = "facilityName", source = "parkingSpot.parkingFacility.name")
     @Mapping(target = "facilityImageUrl", source = "parkingSpot.parkingFacility.imageUrl")
     @Mapping(target = "vehicleLicensePlate", source = "vehicle.licensePlate")
-    @Mapping(target = "parkingSpotName", source = "parkingSpot.name")
+    @Mapping(target = "parkingSpotName", expression = "java(formatParkingSpot(reservation))")
+    @Mapping(target = "parkingSpotFloor", source = "parkingSpot.floor")
+    @Mapping(target = "parkingSpotRow", source = "parkingSpot.row")
+    @Mapping(target = "parkingSpotNumber", source = "parkingSpot.spot")
     @Mapping(target = "hourlyRate", source = "parkingSpot.parkingFacility.hourlyRate")
     @Mapping(target = "numberOfHours", expression = "java(reservation.getNumberOfHours())")
     // @Mapping(target = "reservationStatus", source = "reservationStatus")
     ReservationResponse toResponse(Reservation reservation);
+
+    default String formatParkingSpot(Reservation reservation) {
+        if (reservation.getParkingSpot() == null) return null;
+        var spot = reservation.getParkingSpot();
+        if (spot.getFloor() == null || spot.getRow() == null || spot.getSpot() == null) return spot.getName();
+        return "Floor " + spot.getFloor() + " · Row " + spot.getRow() + " · Spot " + spot.getSpot();
+    }
 }

@@ -45,7 +45,8 @@ public class ParkingFacilityService {
         
         if (request.getParkingSpots() != null) {
             for (ParkingSpotRequest spotRequest : request.getParkingSpots()) {
-                parkingFacility.addParkingSpot(new ParkingSpot(spotRequest.getName(), parkingFacility));
+                parkingFacility.addParkingSpot(new ParkingSpot(
+                        spotRequest.getFloor(), spotRequest.getRow(), spotRequest.getSpot(), parkingFacility));
             }
         }
 

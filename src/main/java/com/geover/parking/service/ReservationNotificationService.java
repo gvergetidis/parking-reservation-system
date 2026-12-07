@@ -135,7 +135,7 @@ public class ReservationNotificationService {
                 """.formatted(
                 reservation.getRegistredUser().getFname(),
                 reservation.getParkingSpot().getParkingFacility().getName(),
-                reservation.getParkingSpot().getName(),
+                parkingSpotLabel(reservation),
                 reservation.getStartDateTime(),
                 reservation.getEndDateTime(),
                 reservation.getTotalPrice());
@@ -161,7 +161,7 @@ public class ReservationNotificationService {
                 """.formatted(
                 reservation.getRegistredUser().getFname(),
                 reservation.getParkingSpot().getParkingFacility().getName(),
-                reservation.getParkingSpot().getName(),
+                parkingSpotLabel(reservation),
                 reservation.getEndDateTime(),
                 reservation.getParkingSpot().getParkingFacility().getHourlyRate());
     }
@@ -181,7 +181,7 @@ public class ReservationNotificationService {
     private String buildHtml(Reservation reservation, String title, String message, String link) {
         String firstName = escape(reservation.getRegistredUser().getFname());
         String facility = escape(reservation.getParkingSpot().getParkingFacility().getName());
-        String spot = escape(reservation.getParkingSpot().getName());
+        String spot = escape(parkingSpotLabel(reservation));
         String start = escape(reservation.getStartDateTime().format(EMAIL_DATE_TIME));
         String end = escape(reservation.getEndDateTime().format(EMAIL_DATE_TIME));
         String total = escape(String.format(Locale.ENGLISH, "%.2f", reservation.getTotalPrice()));
@@ -204,5 +204,13 @@ public class ReservationNotificationService {
 
     private String escape(String value) {
         return value == null ? "" : value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
+    }
+
+    private String parkingSpotLabel(Reservation reservation) {
+        var spot = reservation.getParkingSpot();
+        if (spot.getFloor() == null || spot.getRow() == null || spot.getSpot() == null) {
+            return spot.getName();
+        }
+        return "Floor " + spot.getFloor() + "  Row " + spot.getRow() + "  Spot " + spot.getSpot();
     }
 }

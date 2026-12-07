@@ -4,6 +4,9 @@ import { Logo } from "../components/shared";
 const dateTime = (value) => value ? new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "—";
 const label = (value) => String(value || "Pending_Payment").replaceAll("_", " ");
 const statusClass = (value) => ["Confirmed", "Completed"].includes(value) ? "bg-[#e9f8ef] text-[#207a42]" : ["Cancelled", "Overdue"].includes(value) ? "bg-[#fff1eb] text-[#c6532b]" : "bg-[#fff8e6] text-[#9a6b00]";
+const parkingSpotLabel = (reservation) => reservation.parkingSpotFloor
+  ? `Floor ${reservation.parkingSpotFloor}  Row ${reservation.parkingSpotRow}  Spot ${reservation.parkingSpotNumber}`
+  : reservation.parkingSpotName || "—";
 
 export function ReservationDetails({ reservation, onBack, onCancel, onLogout }) {
   if (!reservation) return <main className="min-h-screen bg-[#f6f7f9] p-10 text-center">Reservation not found.</main>;

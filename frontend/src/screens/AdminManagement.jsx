@@ -231,14 +231,14 @@ export function AdminManagement({ onAddArea, onAddFacility, onUploadFacilityImag
   
   const [modal, setModal] = useState(null);
   const [areaName, setAreaName] = useState("");
-  const [facility, setFacility] = useState({ name: "", telephone: "", email: "", latitude: "", longitude: "", hourlyRate: "", areaId: "", rows: "", columns: "", image: null });
-  const generateParkingSpots = (rows, columns) => {
+  const [facility, setFacility] = useState({ name: "", telephone: "", email: "", latitude: "", longitude: "", hourlyRate: "", areaId: "", floor: "", rows: "", columns: "", image: null });
+  const generateParkingSpots = (floorCount, rows, columns) => {
     const parkingSpots = [];
-    for (let row = 0; row < rows; row += 1) {
-      for (let column = 1; column <= columns; column += 1) {
-        parkingSpots.push({
-          name: `${String.fromCharCode(65 + row)}${column}`,
-        });
+    for (let floor = 1; floor <= floorCount; floor += 1) {
+      for (let row = 0; row < rows; row += 1) {
+        for (let column = 1; column <= columns; column += 1) {
+          parkingSpots.push({ floor, row: row + 1, spot: column });
+        }
       }
     }
     return parkingSpots;
@@ -247,19 +247,23 @@ export function AdminManagement({ onAddArea, onAddFacility, onUploadFacilityImag
     event.preventDefault();
     if (modal === "area") { const saved = await onAddArea({ name: areaName }); setAreas(current => [...current, saved]); setAreaName(""); }
     else {
+      const floors = Number(facility.floor);
       const rows = Number(facility.rows);
       const columns = Number(facility.columns);
-      const { rows: _rows, columns: _columns, ...facilityData } = facility;
+      if (![floors, rows, columns].every(Number.isInteger) || floors < 1 || rows < 1 || columns < 1) {
+        return;
+      }
+      const { rows: _rows, columns: _columns, floor: _floor, ...facilityData } = facility;
       const saved = await onAddFacility({
         ...facilityData,
         latitude: Number(facility.latitude),
         longitude: Number(facility.longitude),
         areaId: Number(facility.areaId),
-        parkingSpots: generateParkingSpots(rows, columns),
+        parkingSpots: generateParkingSpots(floors, rows, columns),
       });
       if (facility.image) await onUploadFacilityImage(saved.id, facility.image);
       setFacilities(current => [...current, saved]);
-      setFacility({ name: "", telephone: "", email: "", latitude: "", longitude: "", hourlyRate: "", areaId: "", rows: "", columns: "", image: null });
+      setFacility({ name: "", telephone: "", email: "", latitude: "", longitude: "", hourlyRate: "", areaId: "", floor: "", rows: "", columns: "", image: null });
     }
     setModal(null);
   };
@@ -459,12 +463,15 @@ export function AdminManagement({ onAddArea, onAddFacility, onUploadFacilityImag
                 </label>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="block">
+                    <span className="mb-2 block text-sm font-semibold">Number of floors</span>
+                    <input className={inputClassName} type="number" min="1" value={facility.floor} onChange={(e) => setFacility({ ...facility, floor: e.target.value })} placeholder="e.g. 2" required />
+                  </label>
+                  <label className="block">
                     <span className="mb-2 block text-sm font-semibold">Rows</span>
                     <input
                       className={inputClassName}
                       type="number"
                       min="1"
-                      max="26"
                       value={facility.rows}
                       onChange={(e) => setFacility({ ...facility, rows: e.target.value })}
                       placeholder="e.g. 3"

@@ -8,4 +8,7 @@ import lombok.Setter;
 public class ParkingSpotResponse {
     private Integer id;
     private String name;
+    private Integer floor;
+    private Integer row;
+    private Integer spot;
 }

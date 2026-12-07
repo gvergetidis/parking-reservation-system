@@ -1,7 +1,7 @@
 
 7. Cahnge to orofo row col system
+14. make the active state
 
-9. Email notifications
 2. Stong password requirement
 3. Reset password 
 

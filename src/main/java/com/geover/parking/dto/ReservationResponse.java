@@ -13,6 +13,9 @@ public class ReservationResponse {
     private String facilityImageUrl;
     private String vehicleLicensePlate;
     private String parkingSpotName;
+    private Integer parkingSpotFloor;
+    private Integer parkingSpotRow;
+    private Integer parkingSpotNumber;
     private BigDecimal hourlyRate;
     private long numberOfHours;
     private LocalDateTime createdAt;
@@ -49,6 +52,12 @@ public class ReservationResponse {
     public void setVehicleLicensePlate(String vehicleLicensePlate) { this.vehicleLicensePlate = vehicleLicensePlate; }
     public String getParkingSpotName() { return parkingSpotName; }
     public void setParkingSpotName(String parkingSpotName) { this.parkingSpotName = parkingSpotName; }
+    public Integer getParkingSpotFloor() { return parkingSpotFloor; }
+    public void setParkingSpotFloor(Integer value) { this.parkingSpotFloor = value; }
+    public Integer getParkingSpotRow() { return parkingSpotRow; }
+    public void setParkingSpotRow(Integer value) { this.parkingSpotRow = value; }
+    public Integer getParkingSpotNumber() { return parkingSpotNumber; }
+    public void setParkingSpotNumber(Integer value) { this.parkingSpotNumber = value; }
     public BigDecimal getHourlyRate() { return hourlyRate; }
     public void setHourlyRate(BigDecimal hourlyRate) { this.hourlyRate = hourlyRate; }
     public long getNumberOfHours() { return numberOfHours; }
