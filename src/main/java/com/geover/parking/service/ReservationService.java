@@ -189,13 +189,13 @@ public class ReservationService {
                     )
                     .addLineItem(
                             SessionCreateParams.LineItem.builder()
-                                    .setQuantity(reservation.getNumberOfHours())
+                                    .setQuantity(1L)
                                     .setPriceData(
                                             SessionCreateParams.LineItem.PriceData.builder()
                                                     .setCurrency("eur")
-                                                    // Stripe multiplies unit_amount by quantity. Pass the hourly rate here,
-                                                    // because quantity already contains the billable number of hours.
-                                                    .setUnitAmount(reservation.getParkingSpot().getParkingFacility().getHourlyRate()
+                                                    // Charge the calculated reservation total as one line item. This keeps
+                                                    // Stripe's quantity valid and supports multi-day reservations.
+                                                    .setUnitAmount(reservation.getTotalPrice()
                                                             .multiply(BigDecimal.valueOf(100))
                                                             .longValueExact())
                                                     .setProductData(

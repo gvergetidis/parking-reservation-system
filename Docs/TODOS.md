@@ -1,9 +1,7 @@
 
 7. Cahnge to orofo row col system
 
-9.  email sendin as notification
-10. cancel booking and refunding
-
+9. Email notifications
 2. Stong password requirement
 3. Reset password 
 

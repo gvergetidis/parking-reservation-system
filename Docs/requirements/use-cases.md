@@ -14,6 +14,8 @@
 | [UC-10](#uc-10-receive-expiration-warning) | Receive Expiration Warning | Registered User, Notification Service |
 | [UC-11](#uc-11-manage-parking-facilities) | Manage Parking Facilities | System Administrator |
 
+Detailed requirements and processing rules for UC-09 and UC-10 are documented in [Reservation Notification Design](notification-design.md).
+
 ## UC-01 Register
 
 **Primary Actor:**  

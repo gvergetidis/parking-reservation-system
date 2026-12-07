@@ -42,6 +42,12 @@ public class Reservation {
     @Column(name = "hold_expires_at")
     private LocalDateTime holdExpiresAt;
 
+    @Column(name = "start_reminder_sent", nullable = false)
+    private boolean startReminderSent = false;
+
+    @Column(name = "end_reminder_sent", nullable = false)
+    private boolean endReminderSent = false;
+
     @Column(name = "total_price", nullable = false, precision = 10, scale = 2)
     private BigDecimal totalPrice;
 

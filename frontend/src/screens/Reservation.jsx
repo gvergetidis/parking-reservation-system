@@ -6,14 +6,15 @@ import { createReservation, getAvailableParkingSpots, getVehicles, startReservat
 export function Reservation({ facility, onBack }) {
   const [params] = useSearchParams();
   const date = params.get("date") || new Date().toISOString().slice(0, 10);
+  const endDate = params.get("endDate") || date;
   const from = params.get("from") || "09:00";
   const to = params.get("to") || "12:00";
-  const [form, setForm] = useState({ date, from, to, vehicleId: "", parkingSpotId: facility?.parkingSpots?.[0]?.id ?? "" });
+  const [form, setForm] = useState({ date, endDate, from, to, vehicleId: "", parkingSpotId: facility?.parkingSpots?.[0]?.id ?? "" });
   const [status, setStatus] = useState("");
   const [vehicles, setVehicles] = useState([]);
   const [availableSpots, setAvailableSpots] = useState([]);
   const [loadingOptions, setLoadingOptions] = useState(true);
-  const durationHours = Math.max(0, Math.ceil((new Date(`1970-01-01T${form.to}`) - new Date(`1970-01-01T${form.from}`)) / 3600000));
+  const durationHours = Math.max(0, Math.ceil((new Date(`${form.endDate}T${form.to}`) - new Date(`${form.date}T${form.from}`)) / 3600000));
   const estimatedTotal = facility?.hourlyRate ? durationHours * Number(facility.hourlyRate) : null;
 
   useEffect(() => {
@@ -22,7 +23,7 @@ export function Reservation({ facility, onBack }) {
     setLoadingOptions(true);
     Promise.all([
       getVehicles(),
-      getAvailableParkingSpots(facility.id, `${form.date}T${form.from}:00`, `${form.date}T${form.to}:00`),
+      getAvailableParkingSpots(facility.id, `${form.date}T${form.from}:00`, `${form.endDate}T${form.to}:00`),
     ]).then(([vehicleResponse, spotResponse]) => {
       if (!active) return;
       const loadedVehicles = Array.isArray(vehicleResponse) ? vehicleResponse : vehicleResponse?.content ?? [];
@@ -32,7 +33,7 @@ export function Reservation({ facility, onBack }) {
       setForm((current) => ({ ...current, vehicleId: current.vehicleId || loadedVehicles[0]?.id || "", parkingSpotId: loadedSpots.some((spot) => spot.id === Number(current.parkingSpotId)) ? current.parkingSpotId : loadedSpots[0]?.id || "" }));
     }).catch((error) => active && setStatus(`Could not load reservation options: ${error.message}`)).finally(() => active && setLoadingOptions(false));
     return () => { active = false; };
-  }, [facility?.id, form.date, form.from, form.to]);
+  }, [facility?.id, form.date, form.endDate, form.from, form.to]);
   if (!facility) return <main className="p-8">Facility not found.</main>;
   const update = (key, value) => setForm({ ...form, [key]: value });
   const submit = async (event) => {
@@ -42,7 +43,7 @@ export function Reservation({ facility, onBack }) {
       
       const reservation = await createReservation({
         startDateTime: `${form.date}T${form.from}:00`,
-        endDateTime: `${form.date}T${form.to}:00`,
+        endDateTime: `${form.endDate}T${form.to}:00`,
         vehicle_id: Number(form.vehicleId),
         parkingSpot_id: Number(form.parkingSpotId),
       });
