@@ -3,7 +3,9 @@
 
 @layer base {
   body {
-    @apply bg-[#f6f7f9] text-[#172033] antialiased;
+    @apply antialiased;
+    background: var(--color-page);
+    color: var(--color-text);
     font-family: 'DM Sans', sans-serif;
   }
 

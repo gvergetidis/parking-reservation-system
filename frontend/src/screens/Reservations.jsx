@@ -60,14 +60,14 @@ export function Reservations({ onBack, onLogout, onCancel, onDetails }) {
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
           <Logo />
           <div className="flex items-center gap-3">
-            <button onClick={onBack} className="rounded-xl px-3 py-2 text-sm font-bold text-[#667085] hover:text-[#e46738]">Dashboard</button>
+            <button onClick={onBack} className="rounded-xl px-3 py-2 text-sm font-bold text-[#667085] hover:text-[#1677ff]">Dashboard</button>
             <button onClick={onLogout} className="rounded-xl border border-[#d8dde6] px-4 py-2 text-sm font-bold text-[#344054]">Log out</button>
           </div>
         </div>
       </header>
       <div className="mx-auto max-w-5xl px-6 py-10 lg:px-10 lg:py-14">
-        <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#e46738]">YOUR BOOKINGS</p>
-        <h1 className="font-display text-4xl font-bold tracking-tight text-[#172033]">My reservations</h1>
+        <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#1677ff]">YOUR BOOKINGS</p>
+        <h1 className="font-display text-4xl font-bold tracking-tight text-[#10233f]">My reservations</h1>
         <p className="mt-3 text-[#667085]">Keep track of your upcoming and previous parking reservations.</p>
 
         {loading && <p className="mt-10 text-[#667085]">Loading your reservations…</p>}
@@ -75,9 +75,9 @@ export function Reservations({ onBack, onLogout, onCancel, onDetails }) {
         {paymentError && <p className="mt-6 rounded-2xl bg-[#fff1eb] p-5 text-sm text-[#c6532b]">Could not start payment: {paymentError}</p>}
         {!loading && !error && reservations.length === 0 && (
           <section className="mt-10 rounded-3xl border border-dashed border-[#d8dde6] bg-white p-10 text-center">
-            <h2 className="font-display text-2xl font-bold text-[#172033]">No reservations yet</h2>
+            <h2 className="font-display text-2xl font-bold text-[#10233f]">No reservations yet</h2>
             <p className="mt-2 text-[#667085]">Your confirmed parking reservations will appear here.</p>
-            <button onClick={onBack} className="mt-6 rounded-xl bg-[#f27d4b] px-5 py-3 text-sm font-bold text-white hover:bg-[#e46738]">Find parking</button>
+            <button onClick={onBack} className="mt-6 rounded-xl bg-[#1677ff] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-[#1677ff]/20 hover:bg-[#0f63d8]">Find parking</button>
           </section>
         )}
         {!loading && !error && reservations.length > 0 && (
@@ -90,18 +90,18 @@ export function Reservations({ onBack, onLogout, onCancel, onDetails }) {
                 <div className="flex-1 p-5 sm:flex sm:items-center sm:justify-between sm:p-6">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#e46738]">Reservation #{reservation.id}</p>
+                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#1677ff]">Reservation #{reservation.id}</p>
                     <span className={`rounded-full px-3 py-1 text-xs font-bold ${statusClass(reservation.reservationStatus)}`}>{statusLabel(reservation.reservationStatus)}</span>
                   </div>
-                  <button onClick={() => onDetails(reservation)} className="mt-2 text-left font-display text-xl font-bold text-[#172033] hover:text-[#e46738]">{reservation.facilityName || "Parking reservation"}</button>
+                  <button onClick={() => onDetails(reservation)} className="mt-2 text-left font-display text-xl font-bold text-[#10233f] hover:text-[#1677ff]">{reservation.facilityName || "Parking reservation"}</button>
                   <p className="mt-1 text-sm text-[#667085]">{formatDateTime(reservation.startDateTime)} – {formatDateTime(reservation.endDateTime)}</p>
-                  <button onClick={() => onDetails(reservation)} className="mt-4 rounded-xl bg-[#f27d4b] px-4 py-2 text-sm font-bold text-white hover:bg-[#e46738]">View details</button>
+                  <button onClick={() => onDetails(reservation)} className="mt-4 rounded-xl bg-[#1677ff] px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-[#0f63d8]">View details</button>
                 </div>
                 <div className="mt-5 border-t border-[#eef0f3] pt-4 sm:mt-0 sm:border-0 sm:pt-0 sm:text-right">
                   <p className="text-xs font-bold uppercase tracking-wide text-[#98a2b3]">Total</p>
                   <p className="mt-1 text-2xl font-bold text-[#172033]">€{Number(reservation.totalPrice ?? 0).toFixed(2)}</p>
                   {reservation.reservationStatus === "Pending_Payment" && <button onClick={() => retryPayment(reservation.id)} disabled={payingId === reservation.id} className="mt-3 rounded-xl bg-[#f27d4b] px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-[#e46738] disabled:cursor-not-allowed disabled:opacity-60">{payingId === reservation.id ? "Creating payment…" : "Create new payment"}</button>}
-                  {reservation.reservationStatus === "Confirmed" && <button onClick={() => onCancel(reservation)} className="mt-3 rounded-xl border border-[#e46738] px-4 py-2 text-sm font-bold text-[#e46738] hover:bg-[#fff8f4]">Cancel reservation</button>}
+                  {reservation.reservationStatus === "Confirmed" && <button onClick={() => onCancel(reservation)} className="mt-3 rounded-xl border border-[#1677ff] px-4 py-2 text-sm font-bold text-[#1677ff] hover:bg-[#e8f8fc]">Cancel reservation</button>}
                 </div>
                 </div>
               </article>

@@ -46,13 +46,13 @@ function FitParkingBounds({ facilities }) {
   return null;
 }
 
-export function ParkingMap({ facilities, searchParams = "" }) {
+export function ParkingMap({ facilities, searchParams = "", className = "h-full min-h-screen w-full" }) {
   return (
     <MapContainer
       center={[37.9751, 23.7319]}
       zoom={15}
       scrollWheelZoom
-      className="h-full min-h-screen w-full"
+      className={className}
     >
       <FitParkingBounds facilities={facilities} />
       <TileLayer
@@ -142,12 +142,12 @@ export function PaymentSuccess() {
   const amount = reservation?.totalPrice == null ? "—" : `€${Number(reservation.totalPrice).toFixed(2)}`;
 
   return (
-    <main className="min-h-screen bg-[#f6f7f9] px-5 py-10 sm:px-8 sm:py-16">
+    <main className="min-h-screen bg-[#f3f8fc] px-5 py-10 sm:px-8 sm:py-16">
       <div className="mx-auto max-w-3xl">
-        <div className="text-center">
+        <div className="text-center payment-success"><style>{`.payment-success > div:first-of-type,.payment-failure > div:first-of-type{color:transparent!important;background-color:#e8f8fc!important;background-repeat:no-repeat;background-position:center;background-size:48px 48px}.payment-success > div:first-of-type{background-image:url('/icons/car-certification-svgrepo-com.svg')}.payment-failure > div:first-of-type{background-image:url('/icons/car-allert-svgrepo-com.svg')}`}</style>
           <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#e7f7ee] text-3xl text-[#16834b] shadow-sm">✓</div>
-          <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-[#e46738]">Payment complete</p>
-          <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-[#172033] sm:text-5xl">Thank you for your reservation</h1>
+          <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-[#1677ff]">Payment complete</p>
+          <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-[#10233f] sm:text-5xl">Thank you for your reservation</h1>
           <p className="mx-auto mt-4 max-w-xl leading-7 text-[#667085]">Your payment was received successfully. We’ve saved your parking reservation and sent the details to your account.</p>
         </div>
 
@@ -173,7 +173,7 @@ export function PaymentSuccess() {
         </section>
 
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-          <Link to="/reservations" className="rounded-xl bg-[#f27d4b] px-6 py-3 text-center text-sm font-bold text-white shadow-lg shadow-[#f27d4b]/20 transition hover:bg-[#e46738]">View my reservations</Link>
+          <Link to="/reservations" className="rounded-xl bg-[#1677ff] px-6 py-3 text-center text-sm font-bold text-white shadow-lg shadow-[#1677ff]/20 transition hover:bg-[#0d5ed1]">View my reservations</Link>
           <Link to="/dashboard" className="rounded-xl border border-[#d8dde6] bg-white px-6 py-3 text-center text-sm font-bold text-[#344054] transition hover:border-[#f27d4b] hover:text-[#e46738]">Back to dashboard</Link>
         </div>
       </div>
@@ -189,12 +189,12 @@ function Detail({ label, value, valueClass = "text-[#344054]" }) {
 
 export function PaymentFailure() {
   return (
-    <main className="min-h-screen bg-[#f6f7f9] px-5 py-10 sm:px-8 sm:py-16">
+    <main className="min-h-screen bg-[#f3f8fc] px-5 py-10 sm:px-8 sm:py-16">
       <div className="mx-auto max-w-3xl">
-        <div className="text-center">
+        <div className="text-center payment-failure">
           <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#fff1eb] text-3xl text-[#c6532b] shadow-sm">!</div>
-          <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-[#e46738]">Payment not completed</p>
-          <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-[#172033] sm:text-5xl">Your reservation is still waiting</h1>
+          <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-[#1677ff]">Payment not completed</p>
+          <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-[#10233f] sm:text-5xl">Your reservation is still waiting</h1>
           <p className="mx-auto mt-4 max-w-xl leading-7 text-[#667085]">We couldn’t complete the payment this time. Your reservation may still be held, so you can return to your reservations and try again with a new payment.</p>
         </div>
         <section className="mt-10 overflow-hidden rounded-3xl border border-[#e7e9ee] bg-white p-6 shadow-[0_18px_50px_rgba(23,32,51,0.08)] sm:p-8">

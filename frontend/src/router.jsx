@@ -30,7 +30,8 @@ import { CancelReservation } from "./screens/CancelReservation";
 import { CancellationComplete } from "./screens/CancellationComplete";
 import { Profile } from "./screens/Profile";
 import { ReservationDetails } from "./screens/ReservationDetails";
-import { PaymentSuccess, PaymentFailure} from "./components/Parking";
+import { PaymentSuccess } from "./screens/PaymentSuccess";
+import { PaymentFailure } from "./screens/PaymentFailure";
 
 function RequireAuth({ authenticated, authLoading, children }) {
   if (authLoading) {

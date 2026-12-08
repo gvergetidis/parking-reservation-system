@@ -3,73 +3,32 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Logo } from "../components/shared";
 import { ParkingMap } from "../components/Parking";
 
-const openingHours = [
-  ["Monday – Sunday", "Open 24 hours"],
-];
-
 export function FacilityDetails({ facility, onBack }) {
-  if (!facility) {
-    return (
-      <main className="min-h-screen bg-[#f6f7f9] p-8 text-center">
-        <p className="text-[#667085]">This parking facility could not be found.</p>
-        <Link to="/dashboard" className="mt-4 inline-block font-bold text-[#e46738]">Back to dashboard</Link>
-      </main>
-    );
-  }
-
-  const spaces = facility.parkingSpots?.length ?? 0;
+  if (!facility) return <main className="min-h-screen bg-[#f3f8fc] p-8 text-center"><p className="text-[#647b95]">This parking facility could not be found.</p><Link to="/dashboard" className="mt-4 inline-block font-bold text-[#1677ff]">Back to dashboard</Link></main>;
+  const parkingSpots = facility.parkingSpots ?? [];
+  const spaces = parkingSpots.length;
+  const floors = new Set(parkingSpots.map((spot) => spot.floor).filter((floor) => floor !== undefined && floor !== null)).size;
   const [searchParams] = useSearchParams();
   const date = searchParams.get("date") || new Date().toISOString().slice(0, 10);
   const from = searchParams.get("from") || "09:00";
   const to = searchParams.get("to") || "12:00";
-  return (
-    <main className="min-h-screen bg-[#f6f7f9]">
-      <header className="border-b border-[#e7e9ee] bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
-          <Logo />
-          <button onClick={onBack} className="text-sm font-bold text-[#e46738]">← Back to parking</button>
-        </div>
-      </header>
-      <div className="mx-auto max-w-7xl px-6 py-10 lg:px-10">
-        <div className="grid gap-8 lg:grid-cols-[1.1fr_.9fr]">
-          <section>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#e46738]">FACILITY INFORMATION</p>
-            <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-[#172033] sm:text-5xl">{facility.name}</h1>
-            <p className="mt-3 text-base text-[#667085]">{facility.areaName} · {spaces} spaces available</p>
+  const rate = facility.hourlyRate != null ? `€${Number(facility.hourlyRate).toFixed(2)}` : "—";
+  const sharedCard = "rounded-3xl border border-[#dfe8f1] bg-white shadow-[0_16px_40px_rgba(16,35,63,0.06)]";
 
-            <div className="mt-8 aspect-[16/8] overflow-hidden rounded-3xl border border-[#d8dde6] bg-[#eef0f3]">
-              {facility.imageUrl ? <img src={facility.imageUrl} alt={`${facility.name} parking facility`} className="h-full w-full object-cover" /> : (
-              <div className="flex h-full flex-col items-center justify-center text-center text-[#667085]">
-                <span className="text-4xl">▧</span>
-                <p className="mt-3 font-bold text-[#344054]">Facility photo coming soon</p>
-                <p className="mt-1 text-sm">A photo of this parking facility will appear here.</p>
-              </div>
-              )}
-            </div>
-
-            <div className="mt-8 grid gap-6 sm:grid-cols-2">
-              <article className="rounded-2xl border border-[#e7e9ee] bg-white p-6 shadow-sm">
-                <h2 className="font-display text-xl font-bold">About this facility</h2>
-                <p className="mt-3 text-sm leading-7 text-[#667085]">Convenient parking in {facility.areaName}. Reserve a space ahead of time and arrive with peace of mind.</p>
-              </article>
-              <article className="rounded-2xl border border-[#e7e9ee] bg-white p-6 shadow-sm">
-                <h2 className="font-display text-xl font-bold">Opening hours</h2>
-                {openingHours.map(([day, hours]) => <div key={day} className="mt-3 flex justify-between gap-4 text-sm"><span className="text-[#667085]">{day}</span><strong>{hours}</strong></div>)}
-              </article>
-            </div>
-          </section>
-
-          <aside className="space-y-6">
-            <div className="overflow-hidden rounded-3xl border border-[#d8dde6] shadow-sm"><ParkingMap facilities={[facility]} /></div>
-            <div className="rounded-2xl border border-[#e7e9ee] bg-white p-6 shadow-sm">
-              <h2 className="font-display text-xl font-bold">Ready to park?</h2>
-              <p className="mt-2 text-sm text-[#667085]">Choose your time and reserve a space at {facility.name}.</p>
-              <Link to={`/reserve/${facility.id}?date=${date}&from=${from}&to=${to}`} className="mt-5 flex h-12 items-center justify-center rounded-xl bg-[#f27d4b] font-bold text-white shadow-lg shadow-[#f27d4b]/20 hover:bg-[#e46738]">Book a space</Link>
-              {(facility.telephone || facility.email) && <div className="mt-5 border-t border-[#eef0f3] pt-5 text-sm text-[#667085]">{facility.telephone && <p>☎ {facility.telephone}</p>}{facility.email && <p className="mt-1">✉ {facility.email}</p>}</div>}
-            </div>
-          </aside>
-        </div>
+  return <main className="min-h-screen bg-[#f3f8fc] text-[#10233f]">
+    <header className="border-b border-[#dfe8f1] bg-white"><div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-5 sm:px-8 lg:px-10"><Logo /><button onClick={onBack} className="text-right text-sm font-bold text-[#1677ff] transition hover:text-[#0d5ed1]">← Back to parking</button></div></header>
+    <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10 lg:px-10">
+      <div className="grid gap-8 lg:grid-cols-2 lg:grid-rows-[auto_auto_auto]">
+        <section className="flex min-h-[150px] flex-col justify-center"><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1677ff]">FACILITY DETAILS</p><div className="mt-3 flex flex-wrap items-end justify-between gap-4"><div><h1 className="font-display text-4xl font-bold tracking-tight text-[#10233f] sm:text-5xl">{facility.name}</h1><p className="mt-3 text-base text-[#647b95]">{facility.areaName || "Location available on the map"} · {spaces} parking {spaces === 1 ? "space" : "spaces"}</p></div><div className="rounded-2xl bg-[#e8f8fc] px-4 py-3 text-right ring-1 ring-[#b9e8f1]"><p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#087f9d]">Hourly rate</p><p className="mt-0.5 text-2xl font-extrabold tracking-tight text-[#10233f]">{rate}<span className="ml-1 text-sm font-bold text-[#647b95]">/ hour</span></p></div></div></section>
+        <section className={`${sharedCard} flex min-h-[150px] flex-col justify-center p-6 sm:p-8`}><h2 className="font-display text-xl font-bold">Secure your spot</h2><p className="mt-2 text-sm leading-6 text-[#647b95]">Free refunds for cancellation before the reservation starts.</p><Link to={`/reserve/${facility.id}?date=${date}&from=${from}&to=${to}`} className="mt-5 flex h-12 items-center justify-center rounded-xl bg-[#1677ff] font-bold text-white shadow-lg shadow-[#1677ff]/20 transition hover:bg-[#0d5ed1]">Book a space</Link></section>
+        <div className="h-[360px] overflow-hidden rounded-3xl border border-[#cbd9e6] bg-[#e8f1f7] shadow-sm sm:h-[440px]">{facility.imageUrl ? <img src={facility.imageUrl} alt={`${facility.name} parking facility`} className="h-full w-full object-cover" /> : <div className="flex h-full flex-col items-center justify-center px-6 text-center text-[#647b95]"><span className="text-4xl">▧</span><p className="mt-3 font-bold text-[#243b5a]">Facility photo coming soon</p><p className="mt-1 text-sm">A photo of this parking facility will appear here.</p></div>}</div>
+        <div className="h-[360px] overflow-hidden rounded-3xl border border-[#cbd9e6] bg-white shadow-[0_16px_40px_rgba(16,35,63,0.08)] sm:h-[440px]"><ParkingMap facilities={[facility]} className="h-full w-full" /></div>
+        <InfoSection title="About this location" className={sharedCard}><div className="grid gap-x-8 gap-y-6 sm:grid-cols-2"><Info label="Address" value={facility.areaName} /><Info label="Area" value={facility.areaName} /><Info label="Levels / floors" value={floors ? `${floors}` : null} /><Info label="Location type" value="Indoor parking" /></div></InfoSection>
+        <InfoSection title="Contact information" className={sharedCard}><div className="grid gap-x-8 gap-y-6 sm:grid-cols-2"><Info label="Telephone" value={facility.telephone} href={facility.telephone ? `tel:${facility.telephone}` : undefined} /><Info label="Email" value={facility.email} href={facility.email ? `mailto:${facility.email}` : undefined} /><Info label="Parking spaces" value={`${spaces} total`} /></div></InfoSection>
       </div>
-    </main>
-  );
+    </div>
+  </main>;
 }
+
+function InfoSection({ title, children, className }) { return <section className={`${className} p-6 sm:p-8`}><h2 className="font-display text-2xl font-bold text-[#10233f]">{title}</h2><div className="mt-6">{children}</div></section>; }
+function Info({ label, value, href }) { const content = value || "Not provided"; return <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#8aa0b7]">{label}</p>{href ? <a href={href} className="mt-2 block break-words text-sm font-semibold text-[#1677ff] hover:underline">{content}</a> : <p className="mt-2 break-words text-sm font-semibold text-[#243b5a]">{content}</p>}</div>; }
