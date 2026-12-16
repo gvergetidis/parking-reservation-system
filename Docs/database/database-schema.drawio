@@ -1,0 +1,52 @@
+<mxfile host="65bd71144e">
+    <diagram id="parking-schema" name="Parking Reservation Database Schema">
+        <mxGraphModel dx="2218" dy="1546" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="users" parent="1" style="shape=table;html=1;whiteSpace=wrap;rounded=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=24;align=left;spacingLeft=8;spacingTop=6;overflow=hidden;startSize=406;" value="&lt;b&gt;users&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;b&gt;PK&lt;/b&gt; id : INTEGER&lt;br&gt;fname : VARCHAR&lt;br&gt;lname : VARCHAR&lt;br&gt;email : VARCHAR UNIQUE&lt;br&gt;username : VARCHAR UNIQUE&lt;br&gt;password : VARCHAR&lt;br&gt;stripe_customer_id : VARCHAR UNIQUE&lt;br&gt;role : VARCHAR&lt;br&gt;&lt;i&gt;SINGLE_TABLE inheritance&lt;/i&gt;" vertex="1">
+                    <mxGeometry height="405.5" width="397.5" x="52.5" y="404.5" as="geometry"/>
+                </mxCell>
+                <mxCell id="area" parent="1" style="shape=table;html=1;whiteSpace=wrap;rounded=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=24;align=left;spacingLeft=8;spacingTop=6;startSize=200;" value="&lt;b&gt;areas&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;b&gt;PK&lt;/b&gt; id : INTEGER&lt;br&gt;name : VARCHAR NOT NULL" vertex="1">
+                    <mxGeometry height="205" width="242.5" x="80" y="1160" as="geometry"/>
+                </mxCell>
+                <mxCell id="facility" parent="1" style="shape=table;html=1;whiteSpace=wrap;rounded=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=24;align=left;spacingLeft=8;spacingTop=6;overflow=hidden;startSize=350;" value="&lt;b&gt;parkingfacilities&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;b&gt;PK&lt;/b&gt; id : INTEGER&lt;br&gt;name : VARCHAR NOT NULL&lt;br&gt;image_url : VARCHAR&lt;br&gt;latitude : DOUBLE&lt;br&gt;longitude : DOUBLE&lt;br&gt;hourly_rate : DECIMAL(10,2)&lt;br&gt;telephone : VARCHAR &lt;i&gt;(embedded)&lt;/i&gt;&lt;br&gt;email : VARCHAR &lt;i&gt;(embedded)&lt;/i&gt;&lt;br&gt;&lt;b&gt;FK&lt;/b&gt; area_id : INTEGER" vertex="1">
+                    <mxGeometry height="355" width="440" x="530" y="1080" as="geometry"/>
+                </mxCell>
+                <mxCell id="spot" parent="1" style="shape=table;html=1;whiteSpace=wrap;rounded=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=24;align=left;spacingLeft=8;spacingTop=6;startSize=315;" value="&lt;b&gt;parkingspots&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;b&gt;PK&lt;/b&gt; id : INTEGER&lt;br&gt;name : VARCHAR NOT NULL&lt;br&gt;floor : INTEGER&lt;br&gt;row : INTEGER&lt;br&gt;spot : INTEGER&lt;br&gt;&lt;b&gt;FK&lt;/b&gt; parkingfacility_id : INTEGER" vertex="1">
+                    <mxGeometry height="315" width="430" x="1170" y="1100" as="geometry"/>
+                </mxCell>
+                <mxCell id="vehicle" parent="1" style="shape=table;html=1;whiteSpace=wrap;rounded=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=24;align=left;spacingLeft=8;spacingTop=6;startSize=230;" value="&lt;b&gt;vehicles&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;b&gt;PK&lt;/b&gt; id : INTEGER&lt;br&gt;license_plate : VARCHAR NOT NULL&lt;br&gt;&lt;b&gt;FK&lt;/b&gt; registreduser_id : INTEGER" vertex="1">
+                    <mxGeometry height="230" width="375" x="67.5" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="reservation" parent="1" style="shape=table;html=1;whiteSpace=wrap;rounded=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=24;align=left;spacingLeft=8;spacingTop=6;overflow=hidden;startSize=478;" value="&lt;b&gt;reservations&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;b&gt;PK&lt;/b&gt; id : INTEGER&lt;br&gt;created_at : TIMESTAMP&lt;br&gt;start_date_time : TIMESTAMP&lt;br&gt;end_date_time : TIMESTAMP&lt;br&gt;hold_expires_at : TIMESTAMP&lt;br&gt;start_reminder_sent : BOOLEAN&lt;br&gt;end_reminder_sent : BOOLEAN&lt;br&gt;total_price : DECIMAL(10,2)&lt;br&gt;reservation_status : INTEGER&lt;br&gt;&lt;b&gt;FK&lt;/b&gt; vehicle_id : INTEGER&lt;br&gt;&lt;b&gt;FK&lt;/b&gt; registredUser_id : INTEGER&lt;br&gt;&lt;b&gt;FK&lt;/b&gt; parkingSpot_id : INTEGER" vertex="1">
+                    <mxGeometry height="478" width="490" x="810" y="368.25" as="geometry"/>
+                </mxCell>
+                <mxCell id="payment" parent="1" style="shape=table;html=1;whiteSpace=wrap;rounded=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=24;align=left;spacingLeft=8;spacingTop=6;startSize=389;" value="&lt;b&gt;payment&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;b&gt;PK&lt;/b&gt; id : INTEGER&lt;br&gt;amount : DECIMAL(10,2)&lt;br&gt;status : INTEGER&lt;br&gt;payment_session_id : VARCHAR&lt;br&gt;payment_intent_id : VARCHAR&lt;br&gt;&lt;b&gt;FK&lt;/b&gt; reservation_id : INTEGER" vertex="1">
+                    <mxGeometry height="289" width="430" x="1450" y="462.75" as="geometry"/>
+                </mxCell>
+                <mxCell id="e1" edge="1" parent="1" source="area" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;startArrow=ERone;strokeWidth=1.5;fontSize=24;" target="facility" value="1 : N">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e2" edge="1" parent="1" source="facility" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;startArrow=ERone;strokeWidth=1.5;fontSize=24;" target="spot" value="1 : N">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e3" edge="1" parent="1" source="users" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;startArrow=ERone;strokeWidth=1.5;fontSize=24;" target="vehicle" value="1 : N">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e4" edge="1" parent="1" source="users" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;startArrow=ERone;strokeWidth=1.5;fontSize=24;" target="reservation" value="1 : N">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e5" edge="1" parent="1" source="vehicle" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;startArrow=ERone;strokeWidth=1.5;fontSize=24;" target="reservation" value="1 : N">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e6" edge="1" parent="1" source="spot" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;startArrow=ERone;strokeWidth=1.5;fontSize=24;" target="reservation" value="1 : N">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e7" edge="1" parent="1" source="reservation" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;startArrow=ERone;strokeWidth=1.5;fontSize=24;" target="payment" value="1 : N">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

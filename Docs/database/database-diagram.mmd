@@ -1,0 +1,76 @@
+erDiagram
+    users {
+        int id PK
+        string fname
+        string lname
+        string email UK
+        string username UK
+        string password
+        string stripe_customer_id UK
+        string role
+        string dtype "Hibernate discriminator"
+    }
+
+    areas {
+        int id PK
+        string name
+    }
+
+    parkingfacilities {
+        int id PK
+        string name
+        string image_url
+        double latitude
+        double longitude
+        decimal hourly_rate
+        string telephone
+        string email
+        int area_id FK
+    }
+
+    parkingspots {
+        int id PK
+        string name
+        int floor
+        int row
+        int spot
+        int parkingfacility_id FK
+    }
+
+    vehicles {
+        int id PK
+        string license_plate
+        int registreduser_id FK
+    }
+
+    reservations {
+        int id PK
+        datetime created_at
+        datetime start_date_time
+        datetime end_date_time
+        datetime hold_expires_at
+        boolean start_reminder_sent
+        boolean end_reminder_sent
+        decimal total_price
+        string reservation_status
+        int vehicle_id FK
+        int registredUser_id FK
+        int parkingSpot_id FK
+    }
+
+    payment {
+        int id PK
+        decimal amount
+        string status
+        string payment_session_id
+        string payment_intent_id
+        int reservation_id FK
+    }
+
+    areas ||--o{ parkingfacilities : contains
+    parkingfacilities ||--o{ parkingspots : has
+    users ||--o{ vehicles : "registered user owns"
+    users ||--o{ reservations : "registered user makes"
+    vehicles ||--o{ reservations : used_for
+    parkingspots ||--o{ reservations : booked_in
+    reservations ||--o{ payment : has
