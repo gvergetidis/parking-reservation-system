@@ -21,7 +21,7 @@ export function similarAreas(query, areaList) {
     return { area, score };
   }).filter(({ score }) => score > 0).sort((a, b) => b.score - a.score).slice(0, 3).map(({ area }) => area);
 }
-export function Logo() {
+export function Logo({ light = false }) {
   return (
     <div className="flex items-center gap-2.5">
       <img
@@ -29,7 +29,7 @@ export function Logo() {
         alt="Parkly"
         className="h-12 w-12 rounded-2xl shadow-lg shadow-[#22c7e8]/20"
       />
-      <span className="font-display text-2xl font-bold tracking-tight text-[#172033]">
+      <span className={`font-display text-2xl font-bold tracking-tight ${light ? "text-white" : "text-[#172033]"}`}>
         parkly
       </span>
     </div>
@@ -53,24 +53,23 @@ export function Field({ label, type = "text", placeholder, name, required = true
   );
 }
 
-export function AuthLayout({ eyebrow, title, subtitle, children }) {
+export function AuthLayout({ eyebrow, title, children }) {
   return (
     <main className="min-h-screen bg-[#f5f9fc] lg:grid lg:grid-cols-[40%_60%]">
       <section className="relative hidden min-h-screen overflow-hidden bg-[#0b1f3a] p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-16">
-        <Logo />
+        <Logo light />
         <div className="relative z-10 max-w-lg pb-8">
           <h2 className="font-display text-5xl font-bold leading-[1.05] tracking-tight xl:text-6xl">
             Find your spot.
-            <span className="mt-1 block text-[#52d7eb]">Keep moving.</span>
           </h2>
           <p className="mt-6 max-w-md text-lg leading-8 text-[#b8c9dc]">
             Find, reserve, and manage your parking spot in just a few clicks.
           </p>
           <div className="mt-8 grid max-w-md grid-cols-3 gap-3">
             {[
-              ["01", "Find faster"],
-              ["02", "Reserve ahead"],
-              ["03", "Stay in control"],
+              ["01", "Fast booking process"],
+              ["02", "Secure payments"],
+              ["03", "Cheap prices"],
             ].map(([number, label]) => (
               <div key={number} className="border-l border-[#22c7e8]/35 pl-3">
                 <p className="text-xs font-bold text-[#52d7eb]">{number}</p>
@@ -94,7 +93,6 @@ export function AuthLayout({ eyebrow, title, subtitle, children }) {
           <h1 className="font-display text-3xl font-bold tracking-tight text-[#10233f] sm:text-4xl">
             {title}
           </h1>
-          <p className="mt-3 text-[15px] text-[#647b95]">{subtitle}</p>
           {children}
         </div>
       </section>

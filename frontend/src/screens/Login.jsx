@@ -1,6 +1,11 @@
 import React, { useState } from "react";
 import { saveToken, signIn } from "../api";
-import { AuthLayout, Field, buttonClassName, inputClassName } from "../components/shared";
+import {
+  AuthLayout,
+  Field,
+  buttonClassName,
+  inputClassName,
+} from "../components/shared";
 export function Login({ onRegister, onLogin }) {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
@@ -11,7 +16,7 @@ export function Login({ onRegister, onLogin }) {
     setIsSubmitting(true);
     try {
       const token = await signIn(
-        Object.fromEntries(new FormData(event.currentTarget).entries())
+        Object.fromEntries(new FormData(event.currentTarget).entries()),
       );
       saveToken(token);
       onLogin();
@@ -22,15 +27,17 @@ export function Login({ onRegister, onLogin }) {
     }
   }
   return (
-    <AuthLayout
-      eyebrow="WELCOME BACK"
-      title="Sign in to your account"
-      subtitle="Reserve your spot before you arrive."
-    >
+    <AuthLayout eyebrow="WELCOME BACK" title="Sign in to your account">
       <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
-        <Field label="Username or email" name="username" placeholder="you@example.com" />
+        <Field
+          label="Username"
+          name="username"
+          placeholder="Enter your username"
+        />
         <label className="block">
-          <span className="mb-2 block text-sm font-semibold text-[#213b59]">Password</span>
+          <span className="mb-2 block text-sm font-semibold text-[#213b59]">
+            Password
+          </span>
           <div className="relative">
             <input
               className={`${inputClassName} pr-20`}
@@ -74,5 +81,3 @@ export function Login({ onRegister, onLogin }) {
     </AuthLayout>
   );
 }
-
-

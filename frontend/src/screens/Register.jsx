@@ -11,7 +11,7 @@ export function Register({ onLogin }) {
     setSuccess("");
     setIsSubmitting(true);
     const user = Object.fromEntries(
-      new FormData(event.currentTarget).entries()
+      new FormData(event.currentTarget).entries(),
     );
     delete user.terms;
     try {
@@ -26,11 +26,7 @@ export function Register({ onLogin }) {
     }
   }
   return (
-    <AuthLayout
-      eyebrow="GET STARTED"
-      title="Create your account"
-      subtitle="Find a better place to park, every time."
-    >
+    <AuthLayout eyebrow="GET STARTED" title="Create your account">
       <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="First name" name="fname" placeholder="Alex" />
@@ -88,5 +84,3 @@ export function Register({ onLogin }) {
     </AuthLayout>
   );
 }
-
-
