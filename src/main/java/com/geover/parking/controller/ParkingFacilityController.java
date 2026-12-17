@@ -53,13 +53,6 @@ public class ParkingFacilityController {
     public ParkingFacilityResponse uploadImage(@PathVariable Integer facilityId, @RequestParam("image") MultipartFile image) throws IOException {
         return parkingFacilityMapper.toResponse(facilityImageService.saveImage(facilityId, image));
     }
-
-    @GetMapping("/images/{filename:.+}")
-    public ResponseEntity<Resource> getImage(@PathVariable String filename) throws IOException {
-        Resource image = facilityImageService.load(filename);
-        String contentType = Files.probeContentType(image.getFile().toPath());
-        return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType == null ? MediaType.APPLICATION_OCTET_STREAM_VALUE : contentType)).body(image);
-    }
     
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
@@ -84,8 +77,13 @@ public class ParkingFacilityController {
                 .stream()
                 .map(parkingSpotMapper::toResponse)
                 .collect(Collectors.toList());
+    }
 
-
+    @GetMapping("/images/{filename:.+}")
+    public ResponseEntity<Resource> getImage(@PathVariable String filename) throws IOException {
+        Resource image = facilityImageService.load(filename);
+        String contentType = Files.probeContentType(image.getFile().toPath());
+        return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType == null ? MediaType.APPLICATION_OCTET_STREAM_VALUE : contentType)).body(image);
     }
 }
 

@@ -245,7 +245,6 @@ public class ReservationService {
             // If the reservation hold has expired, we do not proceed with confirming the payment
             if (reservation.getHoldExpiresAt() != null && reservation.getHoldExpiresAt().isBefore(LocalDateTime.now())) {
                 log.warn("Payment completed after reservation hold expired: {}", reservation.getId());
-                // The user must be refunded, and the reservation should be marked as expired. This is a business decision that needs to be handled appropriately.
                 return;
             }
             payment.setStatus(PaymentStatus.Succeeded);

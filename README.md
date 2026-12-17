@@ -1,59 +1,142 @@
 # Parking Reservation System
 
-A web-based parking reservation system developed as a university thesis project.  
-The system allows users to find available parking spaces, make reservations, and manage their vehicles.  
-The project is designed as a full-stack application with a focus on software architecture, domain-driven design, and automated testing.
+A full-stack parking reservation application built as a university thesis project. Registered users can search parking facilities, reserve available parking spaces for their vehicles, pay through Stripe Checkout, and manage or cancel their reservations.
 
-## Overview
+## Features
 
-The Parking Reservation System allows registered users to:
+- User registration, login, and JWT-based authentication
+- User profile and vehicle management
+- Parking-facility and area search
+- Facility details, images, and available parking-space lookup
+- Reservation creation with time-range and availability validation
+- Ten-minute pending-payment reservation holds
+- Stripe Checkout payments and Stripe webhook processing
+- Reservation cancellation with Stripe refunds
+- Reservation and payment status tracking
+- Email notifications for upcoming reservations and parking expiration through Mailtrap
+- Administrator interface for adding areas, parking facilities, and facility images
+- Scheduled expiration of unpaid reservation holds
 
-- Create an account and authenticate using username and password
-- Add and remove their vehicles
-- Search for parking facilities by area
-- Select a parking facility and reservation time period
-- View available parking spaces
-- Reserve a specific parking space for one of their vehicles
-- Cancel existing reservations
-- Make payments for reservations
-- Receive notifications about upcoming reservations and parking expiration
-
-Parking facilities will initially be predefined in the system. The availability of individual parking spaces will be calculated by the application based on existing reservations.
-
-Some requirements and design decisions may evolve during development.
-
-## Technology Stack
+## Technology stack
 
 ### Backend
 
-- **Java**
-- **Spring Boot**
-- **Spring Security**
-- **Spring Data JPA / Hibernate**
-- **PostgreSQL**
+- Java 17 and Spring Boot 4.1.1
+- Spring MVC, Spring Security, Spring Data JPA, and Hibernate
+- PostgreSQL 16 and Flyway migrations
+- JWT authentication
+- Stripe Java SDK 34.2.0
+- Mailtrap Java SDK
+- Maven
 
 ### Frontend
 
-- **React**
+- React, Vite, React Router, and Tailwind CSS
+- Leaflet and React Leaflet
 
-### Architecture & Design
+The frontend is built into `src/main/resources/static`, so Spring Boot can serve the compiled web application. During development, Vite can run separately on port `5173` and proxy API requests to the backend.
 
-- **Domain-Driven Design (DDD)**
-- RESTful APIs
-- Automated testing
+## Requirements
 
-### Testing
+- Java 17 or newer
+- Docker and Docker Compose
+- Node.js and npm
+- Stripe test account and API keys for payment functionality
 
-Testing will be incorporated throughout development, potentially including:
+## Configuration
 
-- Unit testing
-- Integration testing
-- REST API testing
-- Repository/database testing
-- End-to-end testing
+The included Docker Compose configuration creates the PostgreSQL database expected by `src/main/resources/application.properties`.
 
-The exact testing strategy and tools will be defined as the project develops.
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `STRIPE_SECRET_KEY` | Stripe server-side API key | required for Stripe API calls |
+| `STRIPE_WEBHOOK_SECRET` | Stripe webhook signing secret | required for webhook verification |
+| `MAILTRAP_TOKEN` | Mailtrap API token | empty |
+| `MAILTRAP_SANDBOX` | Use a Mailtrap sandbox | `true` |
+| `MAILTRAP_SANDBOX_ID` | Mailtrap sandbox ID | `0` |
+| `MAIL_FROM` | Notification sender address | `no-reply@parking.local` |
+| `ADMIN_USERNAME` | Initial administrator username | `admin` |
+| `ADMIN_INITIAL_PASSWORD` | Initial administrator password | required |
+| `UPLOAD_DIR` | Facility-image storage directory | `uploads/facilities` |
+| `APP_PUBLIC_BASE_URL` | Public backend URL for uploaded images | `http://localhost:8083` |
 
-### Payments
+The frontend URL defaults to `http://localhost:5173`, and the backend listens on port `8083`.
 
-Payment functionality will initially be implemented using a **mock payment system**. Integration with a real payment provider may be considered later.
+## Running the application
+
+### 1. Start PostgreSQL
+
+From the project root:
+
+```bash
+docker compose up -d postgres
+```
+
+This starts PostgreSQL on `localhost:5432` with database `parking`, username `postgres`, and password `postgres`.
+
+### 2. Start the backend
+
+Set the required environment variables. In PowerShell:
+
+```powershell
+$env:STRIPE_SECRET_KEY="sk_test_..."
+$env:STRIPE_WEBHOOK_SECRET="whsec_..."
+$env:ADMIN_INITIAL_PASSWORD="change-this-password"
+```
+
+Then run:
+
+```powershell
+./mvnw.cmd spring-boot:run
+```
+
+The backend is available at `http://localhost:8083`. Flyway applies migrations on startup. If the configured admin username does not exist, an administrator account is created from `ADMIN_USERNAME` and `ADMIN_INITIAL_PASSWORD`.
+
+### 3. Run the frontend in development mode
+
+In a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`. Vite proxies the application API paths to the backend.
+
+### 4. Build and serve the frontend through Spring Boot
+
+```bash
+cd frontend
+npm install
+npm run build
+```
+
+Then start the backend and open `http://localhost:8083`.
+
+## Stripe webhooks
+
+Stripe sends events to `POST http://<public-backend-url>/webhook/payment`. For local development, expose port `8083` with a Stripe-supported forwarding tool or secure tunnel, then set `STRIPE_WEBHOOK_SECRET` to that endpoint's signing secret. Payment confirmation and refund status come from verified Stripe webhooks; the browser success page is informational.
+
+## Testing
+
+Run the backend test suite with:
+
+```bash
+./mvnw test
+```
+
+The repository includes application-context, entity, and PostgreSQL repository tests. Docker must be available for the Testcontainers-based repository tests.
+
+## Useful URLs
+
+- Frontend development server: `http://localhost:5173`
+- Spring Boot application: `http://localhost:8083`
+- pgAdmin, when started with `docker compose up -d`: `http://localhost:5050`
+- pgAdmin credentials: `admin@example.com` / `admin`
+
+## Project documentation
+
+- API specification: [`docs/openapi.yaml`](docs/openapi.yaml)
+- Database schema: [`docs/database/database-schema.png`](docs/database/database-schema.png)
+- Stripe integration: [`docs/stripe-integration.md`](docs/stripe-integration.md)
