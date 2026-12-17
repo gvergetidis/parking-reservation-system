@@ -81,7 +81,10 @@ Set the required environment variables. In PowerShell:
 ```powershell
 $env:STRIPE_SECRET_KEY="sk_test_..."
 $env:STRIPE_WEBHOOK_SECRET="whsec_..."
-$env:ADMIN_INITIAL_PASSWORD="change-this-password"
+$env:ADMIN_INITIAL_PASSWORD="..."
+$env:ADMIN_USERNAME = "..."
+$env:MAILTRAP_TOKEN = "..."
+$env:MAILTRAP_SANDBOX_ID = 123456
 ```
 
 Then run:
@@ -118,25 +121,14 @@ Then start the backend and open `http://localhost:8083`.
 
 Stripe sends events to `POST http://<public-backend-url>/webhook/payment`. For local development, expose port `8083` with a Stripe-supported forwarding tool or secure tunnel, then set `STRIPE_WEBHOOK_SECRET` to that endpoint's signing secret. Payment confirmation and refund status come from verified Stripe webhooks; the browser success page is informational.
 
-## Testing
-
-Run the backend test suite with:
-
-```bash
-./mvnw test
-```
-
-The repository includes application-context, entity, and PostgreSQL repository tests. Docker must be available for the Testcontainers-based repository tests.
-
 ## Useful URLs
 
 - Frontend development server: `http://localhost:5173`
 - Spring Boot application: `http://localhost:8083`
-- pgAdmin, when started with `docker compose up -d`: `http://localhost:5050`
-- pgAdmin credentials: `admin@example.com` / `admin`
+
 
 ## Project documentation
 
 - API specification: [`docs/openapi.yaml`](docs/openapi.yaml)
 - Database schema: [`docs/database/database-schema.png`](docs/database/database-schema.png)
-- Stripe integration: [`docs/stripe-integration.md`](docs/stripe-integration.md)
+
