@@ -36,7 +36,7 @@ export function Logo({ light = false }) {
   );
 }
 
-export function Field({ label, type = "text", placeholder, name, required = true }) {
+export function Field({ label, type = "text", placeholder, name, required = true, ...inputProps }) {
   return (
     <label className="block">
       <span className="mb-2 block text-sm font-semibold text-[#213b59]">
@@ -48,6 +48,7 @@ export function Field({ label, type = "text", placeholder, name, required = true
         name={name}
         placeholder={placeholder}
         required={required}
+        {...inputProps}
       />
     </label>
   );

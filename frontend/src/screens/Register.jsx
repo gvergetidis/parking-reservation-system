@@ -44,7 +44,13 @@ export function Register({ onLogin }) {
           type="password"
           name="password"
           placeholder="At least 8 characters"
+          minLength={8}
+          pattern="(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,}"
+          title="Use at least 8 characters with an uppercase letter, a lowercase letter, a number, and a special character."
         />
+        <p className="-mt-2 text-xs text-[#667085]">
+          Use 8+ characters with an uppercase letter, lowercase letter, number, and special character.
+        </p>
         <label className="flex items-start gap-2 pt-1 text-xs leading-5 text-[#667085]">
           <input
             required

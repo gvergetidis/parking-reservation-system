@@ -2,6 +2,7 @@ package com.geover.parking.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 
 public class RegistredUserRequest {
     @NotBlank(message = "first name is required")
@@ -14,6 +15,10 @@ public class RegistredUserRequest {
     @NotBlank(message = "user name is required")
     private String username;
     @NotBlank(message = "password is required")
+    @Pattern(
+        regexp = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)(?=.*[^A-Za-z\\d]).{8,}$",
+        message = "password must be at least 8 characters and contain an uppercase letter, a lowercase letter, a number, and a special character"
+    )
     private String password;
 
     public String getFname() {
