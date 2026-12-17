@@ -1,5 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { MapContainer, Marker, Popup, TileLayer, useMapEvents } from "react-leaflet";
+import {
+  MapContainer,
+  Marker,
+  Popup,
+  TileLayer,
+  useMapEvents,
+} from "react-leaflet";
 import {
   createArea,
   createParkingFacility,
@@ -8,7 +14,13 @@ import {
 } from "../api";
 import { Logo, inputClassName, buttonClassName } from "../components/shared";
 import { LocationPicker } from "../components/Parking";
-export function AdminPage({ areas, onAddArea, onAddFacility, onBack, onLogout }) {
+export function AdminPage({
+  areas,
+  onAddArea,
+  onAddFacility,
+  onBack,
+  onLogout,
+}) {
   const [areaName, setAreaName] = useState("");
   const [facility, setFacility] = useState({
     name: "",
@@ -215,23 +227,40 @@ export function AdminPage({ areas, onAddArea, onAddFacility, onBack, onLogout })
   );
 }
 
-export function AdminManagement({ onAddArea, onAddFacility, onUploadFacilityImage, onBack, onLogout }) {
+export function AdminManagement({
+  onAddArea,
+  onAddFacility,
+  onUploadFacilityImage,
+  onBack,
+  onLogout,
+}) {
   const [areas, setAreas] = useState([]);
   const [facilities, setFacilities] = useState([]);
 
   useEffect(() => {
-    Promise.all([
-      getAreas(),
-      getParkingFacilities()
-    ]).then(([loadedAreas, loadedFacilities]) => {
-      setAreas(loadedAreas);
-      setFacilities(loadedFacilities);
-    });
+    Promise.all([getAreas(), getParkingFacilities()]).then(
+      ([loadedAreas, loadedFacilities]) => {
+        setAreas(loadedAreas);
+        setFacilities(loadedFacilities);
+      },
+    );
   }, []);
-  
+
   const [modal, setModal] = useState(null);
   const [areaName, setAreaName] = useState("");
-  const [facility, setFacility] = useState({ name: "", telephone: "", email: "", latitude: "", longitude: "", hourlyRate: "", areaId: "", floor: "", rows: "", columns: "", image: null });
+  const [facility, setFacility] = useState({
+    name: "",
+    telephone: "",
+    email: "",
+    latitude: "",
+    longitude: "",
+    hourlyRate: "",
+    areaId: "",
+    floor: "",
+    rows: "",
+    columns: "",
+    image: null,
+  });
   const generateParkingSpots = (floorCount, rows, columns) => {
     const parkingSpots = [];
     for (let floor = 1; floor <= floorCount; floor += 1) {
@@ -245,15 +274,28 @@ export function AdminManagement({ onAddArea, onAddFacility, onUploadFacilityImag
   };
   const submit = async (event) => {
     event.preventDefault();
-    if (modal === "area") { const saved = await onAddArea({ name: areaName }); setAreas(current => [...current, saved]); setAreaName(""); }
-    else {
+    if (modal === "area") {
+      const saved = await onAddArea({ name: areaName });
+      setAreas((current) => [...current, saved]);
+      setAreaName("");
+    } else {
       const floors = Number(facility.floor);
       const rows = Number(facility.rows);
       const columns = Number(facility.columns);
-      if (![floors, rows, columns].every(Number.isInteger) || floors < 1 || rows < 1 || columns < 1) {
+      if (
+        ![floors, rows, columns].every(Number.isInteger) ||
+        floors < 1 ||
+        rows < 1 ||
+        columns < 1
+      ) {
         return;
       }
-      const { rows: _rows, columns: _columns, floor: _floor, ...facilityData } = facility;
+      const {
+        rows: _rows,
+        columns: _columns,
+        floor: _floor,
+        ...facilityData
+      } = facility;
       const saved = await onAddFacility({
         ...facilityData,
         latitude: Number(facility.latitude),
@@ -262,18 +304,33 @@ export function AdminManagement({ onAddArea, onAddFacility, onUploadFacilityImag
         parkingSpots: generateParkingSpots(floors, rows, columns),
       });
       if (facility.image) await onUploadFacilityImage(saved.id, facility.image);
-      setFacilities(current => [...current, saved]);
-      setFacility({ name: "", telephone: "", email: "", latitude: "", longitude: "", hourlyRate: "", areaId: "", floor: "", rows: "", columns: "", image: null });
+      setFacilities((current) => [...current, saved]);
+      setFacility({
+        name: "",
+        telephone: "",
+        email: "",
+        latitude: "",
+        longitude: "",
+        hourlyRate: "",
+        areaId: "",
+        floor: "",
+        rows: "",
+        columns: "",
+        image: null,
+      });
     }
     setModal(null);
   };
-  return(
+  return (
     <main className="min-h-screen bg-[#f6f7f9]">
       <header className="border-b border-[#e7e9ee] bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
           <Logo />
           <div className="flex gap-4">
-            <button onClick={onBack} className="text-sm font-bold text-[#1677ff]">
+            <button
+              onClick={onBack}
+              className="text-sm font-bold text-[#1677ff]"
+            >
               Back to dashboard
             </button>
             <button
@@ -309,8 +366,12 @@ export function AdminManagement({ onAddArea, onAddFacility, onUploadFacilityImag
                   key={a.id}
                   className="rounded-2xl border bg-white p-5 shadow-sm"
                 >
-                  <p className="text-xs font-bold uppercase text-[#e46738]">Area</p>
-                  <h3 className="mt-2 font-display text-xl font-bold">{a.name}</h3>
+                  <p className="text-xs font-bold uppercase text-[#e46738]">
+                    Area
+                  </p>
+                  <h3 className="mt-2 font-display text-xl font-bold">
+                    {a.name}
+                  </h3>
                 </article>
               ))}
             </div>
@@ -336,7 +397,9 @@ export function AdminManagement({ onAddArea, onAddFacility, onUploadFacilityImag
                   <p className="text-xs font-bold uppercase text-[#e46738]">
                     Parking facility
                   </p>
-                  <h3 className="mt-2 font-display text-xl font-bold">{f.name}</h3>
+                  <h3 className="mt-2 font-display text-xl font-bold">
+                    {f.name}
+                  </h3>
                   <p className="mt-2 text-sm text-[#667085]">{f.email}</p>
                   <p className="text-sm text-[#667085]">{f.telephone}</p>
                 </article>
@@ -366,7 +429,9 @@ export function AdminManagement({ onAddArea, onAddFacility, onUploadFacilityImag
             </div>
             {modal === "area" ? (
               <label className="mt-6 block">
-                <span className="mb-2 block text-sm font-semibold">Area name</span>
+                <span className="mb-2 block text-sm font-semibold">
+                  Area name
+                </span>
                 <input
                   autoFocus
                   className={inputClassName}
@@ -380,7 +445,9 @@ export function AdminManagement({ onAddArea, onAddFacility, onUploadFacilityImag
               <div className="mt-6 space-y-4">
                 <div>
                   <p className="mb-2 text-sm font-semibold">Choose location</p>
-                  <p className="mb-3 text-xs text-[#667085]">Click the map to set the facility coordinates.</p>
+                  <p className="mb-3 text-xs text-[#667085]">
+                    Click the map to set the facility coordinates.
+                  </p>
                   <div className="overflow-hidden rounded-2xl border border-[#d8dde6]">
                     <MapContainer
                       center={[
@@ -396,8 +463,14 @@ export function AdminManagement({ onAddArea, onAddFacility, onUploadFacilityImag
                         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                       />
                       <LocationPicker
-                        position={facility.latitude && facility.longitude ? facility : null}
-                        onPick={(position) => setFacility({ ...facility, ...position })}
+                        position={
+                          facility.latitude && facility.longitude
+                            ? facility
+                            : null
+                        }
+                        onPick={(position) =>
+                          setFacility({ ...facility, ...position })
+                        }
                       />
                     </MapContainer>
                   </div>
@@ -428,7 +501,9 @@ export function AdminManagement({ onAddArea, onAddFacility, onUploadFacilityImag
                   min="-90"
                   max="90"
                   value={facility.latitude}
-                  onChange={(e) => setFacility({ ...facility, latitude: e.target.value })}
+                  onChange={(e) =>
+                    setFacility({ ...facility, latitude: e.target.value })
+                  }
                   placeholder="Latitude"
                   required
                 />
@@ -439,7 +514,9 @@ export function AdminManagement({ onAddArea, onAddFacility, onUploadFacilityImag
                   min="-180"
                   max="180"
                   value={facility.longitude}
-                  onChange={(e) => setFacility({ ...facility, longitude: e.target.value })}
+                  onChange={(e) =>
+                    setFacility({ ...facility, longitude: e.target.value })
+                  }
                   placeholder="Longitude"
                   required
                 />
@@ -454,39 +531,86 @@ export function AdminManagement({ onAddArea, onAddFacility, onUploadFacilityImag
                   required
                 />
                 <label className="block">
-                  <span className="mb-2 block text-sm font-semibold">Hourly price (€)</span>
-                  <input className={inputClassName} type="number" min="0.01" step="0.01" value={facility.hourlyRate} onChange={(e) => setFacility({ ...facility, hourlyRate: e.target.value })} placeholder="e.g. 2.00" required />
+                  <span className="mb-2 block text-sm font-semibold">
+                    Hourly price (€)
+                  </span>
+                  <input
+                    className={inputClassName}
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    value={facility.hourlyRate}
+                    onChange={(e) =>
+                      setFacility({ ...facility, hourlyRate: e.target.value })
+                    }
+                    placeholder="e.g. 2.00"
+                    required
+                  />
                 </label>
                 <label className="block">
-                  <span className="mb-2 block text-sm font-semibold">Facility image</span>
-                  <input className={inputClassName} type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setFacility({ ...facility, image: e.target.files?.[0] || null })} />
-                  <span className="mt-1 block text-xs text-[#667085]">JPG, PNG, or WebP, maximum 5 MB.</span>
+                  <span className="mb-2 block text-sm font-semibold">
+                    Facility image
+                  </span>
+                  <input
+                    className={inputClassName}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(e) =>
+                      setFacility({
+                        ...facility,
+                        image: e.target.files?.[0] || null,
+                      })
+                    }
+                  />
+                  <span className="mt-1 block text-xs text-[#667085]">
+                    JPG, PNG, or WebP, maximum 5 MB.
+                  </span>
                 </label>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="block">
-                    <span className="mb-2 block text-sm font-semibold">Number of floors</span>
-                    <input className={inputClassName} type="number" min="1" value={facility.floor} onChange={(e) => setFacility({ ...facility, floor: e.target.value })} placeholder="e.g. 2" required />
+                    <span className="mb-2 block text-sm font-semibold">
+                      Number of floors
+                    </span>
+                    <input
+                      className={inputClassName}
+                      type="number"
+                      min="1"
+                      value={facility.floor}
+                      onChange={(e) =>
+                        setFacility({ ...facility, floor: e.target.value })
+                      }
+                      placeholder="e.g. 2"
+                      required
+                    />
                   </label>
                   <label className="block">
-                    <span className="mb-2 block text-sm font-semibold">Rows</span>
+                    <span className="mb-2 block text-sm font-semibold">
+                      Rows
+                    </span>
                     <input
                       className={inputClassName}
                       type="number"
                       min="1"
                       value={facility.rows}
-                      onChange={(e) => setFacility({ ...facility, rows: e.target.value })}
+                      onChange={(e) =>
+                        setFacility({ ...facility, rows: e.target.value })
+                      }
                       placeholder="e.g. 3"
                       required
                     />
                   </label>
                   <label className="block">
-                    <span className="mb-2 block text-sm font-semibold">Columns</span>
+                    <span className="mb-2 block text-sm font-semibold">
+                      Columns
+                    </span>
                     <input
                       className={inputClassName}
                       type="number"
                       min="1"
                       value={facility.columns}
-                      onChange={(e) => setFacility({ ...facility, columns: e.target.value })}
+                      onChange={(e) =>
+                        setFacility({ ...facility, columns: e.target.value })
+                      }
                       placeholder="e.g. 2"
                       required
                     />
@@ -516,7 +640,5 @@ export function AdminManagement({ onAddArea, onAddFacility, onUploadFacilityImag
         </div>
       )}
     </main>
-);
+  );
 }
-
-

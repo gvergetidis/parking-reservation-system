@@ -1,6 +1,16 @@
 import React, { useState } from "react";
 import { Logo, inputClassName, similarAreas } from "../components/shared";
-export function Dashboard({ areas, user, onLogout, onSearchParking, onAdmin, onVehicles, onReservations, onProfile, isAdmin }) {
+export function Dashboard({
+  areas,
+  user,
+  onLogout,
+  onSearchParking,
+  onAdmin,
+  onVehicles,
+  onReservations,
+  onProfile,
+  isAdmin,
+}) {
   const [areaQuery, setAreaQuery] = useState("");
   const [selectedArea, setSelectedArea] = useState(null);
   const [isAreaFocused, setIsAreaFocused] = useState(false);
@@ -11,14 +21,26 @@ export function Dashboard({ areas, user, onLogout, onSearchParking, onAdmin, onV
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4 lg:px-10">
           <Logo />
           <div className="flex items-center gap-1 sm:gap-3">
-            <button onClick={onVehicles} className="rounded-xl px-3 py-2 text-sm font-bold text-[#526b86] transition hover:bg-[#eef8ff] hover:text-[#1677ff]">My vehicles</button>
-            <button onClick={onReservations} className="rounded-xl px-3 py-2 text-sm font-bold text-[#526b86] transition hover:bg-[#eef8ff] hover:text-[#1677ff]">My reservations</button>
-            {isAdmin && <button
-              onClick={onAdmin}
-              className="rounded-xl bg-[#e8f8fc] px-4 py-2 text-sm font-bold text-[#087f9d]"
+            <button
+              onClick={onVehicles}
+              className="rounded-xl px-3 py-2 text-sm font-bold text-[#526b86] transition hover:bg-[#eef8ff] hover:text-[#1677ff]"
             >
-              Admin
-            </button>}
+              My vehicles
+            </button>
+            <button
+              onClick={onReservations}
+              className="rounded-xl px-3 py-2 text-sm font-bold text-[#526b86] transition hover:bg-[#eef8ff] hover:text-[#1677ff]"
+            >
+              My reservations
+            </button>
+            {isAdmin && (
+              <button
+                onClick={onAdmin}
+                className="rounded-xl bg-[#e8f8fc] px-4 py-2 text-sm font-bold text-[#087f9d]"
+              >
+                Admin
+              </button>
+            )}
             <button
               type="button"
               onClick={onProfile}
@@ -46,7 +68,11 @@ export function Dashboard({ areas, user, onLogout, onSearchParking, onAdmin, onV
             Find parking before you go.
           </h1>
           <p className="mt-3 text-base text-[#647b95]">
-            Welcome back, <span className="font-bold text-[#10233f]">{user?.username || user?.fname || "there"}</span>. Search nearby parking and reserve your spot in seconds.
+            Welcome back,{" "}
+            <span className="font-bold text-[#10233f]">
+              {user?.username || user?.fname || "there"}
+            </span>
+            . Search nearby parking and reserve your spot in seconds.
           </p>
         </div>
         <section className="rounded-3xl bg-[#0b1f3a] p-6 text-white shadow-xl shadow-[#0b1f3a]/15 sm:p-8">
@@ -74,26 +100,28 @@ export function Dashboard({ areas, user, onLogout, onSearchParking, onAdmin, onV
                   setSelectedArea(null);
                 }}
                 onFocus={() => setIsAreaFocused(true)}
-                onBlur={() => window.setTimeout(() => setIsAreaFocused(false), 150)}
+                onBlur={() =>
+                  window.setTimeout(() => setIsAreaFocused(false), 150)
+                }
                 className={inputClassName}
                 placeholder="Type an area"
                 autoComplete="off"
               />
               {isAreaFocused && suggestions.length > 0 && !selectedArea && (
                 <div className="absolute left-0 right-0 top-full z-20 mt-2 overflow-hidden rounded-xl border border-[#d6e0ea] bg-white text-[#10233f] shadow-xl">
-                    {suggestions.map((item) => (
-                      <button
-                        type="button"
-                        key={item.id}
-                        onClick={() => {
-                          setSelectedArea(item);
-                          setAreaQuery(item.name);
-                        }}
-                        className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm transition hover:bg-[#eef8ff] focus:bg-[#eef8ff] focus:outline-none"
-                      >
-                        {item.name}
-                      </button>
-                    ))}
+                  {suggestions.map((item) => (
+                    <button
+                      type="button"
+                      key={item.id}
+                      onClick={() => {
+                        setSelectedArea(item);
+                        setAreaQuery(item.name);
+                      }}
+                      className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm transition hover:bg-[#eef8ff] focus:bg-[#eef8ff] focus:outline-none"
+                    >
+                      {item.name}
+                    </button>
+                  ))}
                 </div>
               )}
             </label>
@@ -109,5 +137,3 @@ export function Dashboard({ areas, user, onLogout, onSearchParking, onAdmin, onV
     </main>
   );
 }
-
-
